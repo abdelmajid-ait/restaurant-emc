@@ -14,13 +14,16 @@ class MouvementStock
 {
     use Identifie;
 
+    public const MOTIFS_PERTE = ['CASSE', 'PEREMPTION', 'ERREUR_CUISINE'];
+    public const AJUSTEMENT_INVENTAIRE = 'AJUSTEMENT_INVENTAIRE';
+
     #[ORM\ManyToOne, ORM\JoinColumn(nullable: false), Assert\NotNull]
     public ?Ingredient $ingredient = null;
 
     #[ORM\ManyToOne, ORM\JoinColumn(nullable: false), Assert\NotNull]
     public ?Utilisateur $auteur = null;
 
-    #[ORM\Column(length: 12), Assert\Choice(['RECEPTION', 'SERVICE', 'PERTE', 'AJUSTEMENT'])]
+    #[ORM\Column(length: 24), Assert\Choice(['RECEPTION', 'SERVICE', 'PERTE', self::AJUSTEMENT_INVENTAIRE])]
     public string $type;
 
     #[ORM\Column(type: 'decimal', precision: 18, scale: 6), Assert\Regex(Decimal::SIGNE), Assert\NotEqualTo('0')]
@@ -41,7 +44,7 @@ class MouvementStock
     #[ORM\OneToOne]
     public ?LigneInventaire $ligneInventaire = null;
 
-    #[ORM\Column(length: 20, nullable: true), Assert\Choice(['CASSE', 'PEREMPTION', 'ERREUR_CUISINE'])]
+    #[ORM\Column(length: 20, nullable: true), Assert\Choice(self::MOTIFS_PERTE)]
     public ?string $motif = null;
 
     public static function auCump(string $type, Ingredient $ingredient, string $quantite, Utilisateur $auteur, \DateTimeImmutable $date): self
@@ -69,7 +72,7 @@ class MouvementStock
             'RECEPTION' => $this->ligneAchat !== null && bccomp($this->quantite, '0', 6) > 0,
             'SERVICE' => $this->portion !== null && bccomp($this->quantite, '0', 6) < 0,
             'PERTE' => $this->motif !== null && bccomp($this->quantite, '0', 6) < 0,
-            'AJUSTEMENT' => $this->ligneInventaire !== null && bccomp($this->quantite, '0', 6) !== 0,
+            self::AJUSTEMENT_INVENTAIRE => $this->ligneInventaire !== null && bccomp($this->quantite, '0', 6) !== 0,
             default => false,
         };
     }

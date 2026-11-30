@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\DataFixtures;
 
-use App\Domain\{PriseCommande, ServiceCuisine};
-use App\Entity\{Commande, Ingredient, Inventaire, LigneInventaire, MouvementStock, OffreCarte, TableSalle, Utilisateur};
-use App\Repository\MouvementStockRepository;
+use App\Domain\{InventairePhysique, PriseCommande, ServiceCuisine};
+use App\Entity\{Commande, Ingredient, OffreCarte, TableSalle, Utilisateur};
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
 final class SalleFixtures extends Fixture implements DependentFixtureInterface
 {
-    public function __construct(private readonly MouvementStockRepository $journal, private readonly PriseCommande $prise, private readonly ServiceCuisine $cuisine)
+    public function __construct(private readonly InventairePhysique $inventaires, private readonly PriseCommande $prise, private readonly ServiceCuisine $cuisine)
     {
     }
 
@@ -72,31 +71,11 @@ final class SalleFixtures extends Fixture implements DependentFixtureInterface
             }
         }
         $manager->flush();
-        $this->comptage($manager);
-        $manager->flush();
-    }
-
-    private function comptage(ObjectManager $manager): void
-    {
-        $inventaire = new Inventaire();
-        $inventaire->responsable = $this->getReference('gerant', Utilisateur::class);
-        $inventaire->compteLe = new \DateTimeImmutable('today 13:30');
-        $inventaire->etat = 'VALIDE';
-        $manager->persist($inventaire);
-        $ligne = new LigneInventaire();
-        $ligne->inventaire = $inventaire;
-        $ligne->ingredient = $this->getReference('ingredient.Tomate', Ingredient::class);
-        $ligne->theorique = $this->journal->solde($ligne->ingredient);
-        $ligne->comptee = bcsub($ligne->theorique, '35', 6);
-        $manager->persist($ligne);
-        $ecart = new MouvementStock();
-        $ecart->type = 'AJUSTEMENT';
-        $ecart->ligneInventaire = $ligne;
-        $ecart->ingredient = $ligne->ingredient;
-        $ecart->auteur = $inventaire->responsable;
-        $ecart->date = $inventaire->compteLe;
-        $ecart->quantite = $ligne->ecart();
-        $ecart->coutUnitaireHt = $ligne->ingredient->cump;
-        $manager->persist($ecart);
+        $tomate = $this->getReference('ingredient.Tomate', Ingredient::class);
+        $date = new \DateTimeImmutable('today 13:30');
+        $inventaire = $this->inventaires->ouvrir($this->getReference('gerant', Utilisateur::class), [$tomate], $date);
+        $ligne = $this->inventaires->lignes($inventaire)[$tomate->getId()];
+        $this->inventaires->saisir($inventaire, [$tomate->getId() => bcsub($ligne->theorique, '35', 6)]);
+        $this->inventaires->valider($inventaire, $date);
     }
 }

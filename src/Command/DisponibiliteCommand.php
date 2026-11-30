@@ -34,6 +34,9 @@ final readonly class DisponibiliteCommand
             $lignes[] = [$offre->getId(), (string) $offre, $dispo ? 'Disponible' : 'Indisponible', implode("\n", $choix)];
         }
         $io->table(['Offre', 'Article', 'Stock', 'Options par étape'], $lignes);
+        foreach ($this->stock->portionsAArbitrer($disponibles) as $id => $manques) {
+            $io->warning('Portion '.$id.' à arbitrer : '.implode(', ', $manques));
+        }
 
         return 0;
     }

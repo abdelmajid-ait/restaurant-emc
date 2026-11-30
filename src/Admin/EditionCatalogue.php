@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
-use App\Entity\{ComposantRecette, Ingredient, LigneAchat, LigneCommande, Menu, OffreCarte, PortionCuisine, ProduitAchete, Recette};
+use App\Entity\{ComposantRecette, Ingredient, LigneAchat, LigneCommande, LigneInventaire, Menu, OffreCarte, PortionCuisine, ProduitAchete, Recette};
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -46,7 +46,8 @@ final readonly class EditionCatalogue
             $objet instanceof Recette => $this->em->getRepository(ComposantRecette::class)->count(['base' => $objet]) > 0,
             $objet instanceof ProduitAchete => $this->em->getRepository(LigneAchat::class)->count(['produit' => $objet]) > 0,
             $objet instanceof Ingredient => $this->em->getRepository(ProduitAchete::class)->count(['ingredient' => $objet]) > 0
-                || $this->em->getRepository(ComposantRecette::class)->count(['ingredient' => $objet]) > 0,
+                || $this->em->getRepository(ComposantRecette::class)->count(['ingredient' => $objet]) > 0
+                || $this->em->getRepository(LigneInventaire::class)->count(['ingredient' => $objet]) > 0,
             default => false,
         };
     }

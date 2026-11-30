@@ -45,6 +45,19 @@ php bin/console app:cuisine:portion <portion> SERVI serveur
 
 L’envoi renvoie les ID des portions. Répéter une offre dans le panier commande deux exemplaires. La transition `ANNULE` libère la réservation d’une portion non servie. Les quantités sont cumulées à travers les bases puis arrondies par excès au millionième d’unité, par ingrédient et par portion. Les écritures verrouillent les ingrédients par ID croissant ; la connexion MySQL en `READ COMMITTED` permet de relire les réservations après une attente de verrou.
 
+**Pertes et comptages physiques** (quantités décimales avec un point) :
+
+```text
+php bin/console app:stock:perte base <id-base> 0.25 L CASSE gerant
+php bin/console app:stock:perte ingredient <id-ingredient> 100 g PEREMPTION gerant
+php bin/console app:inventaire ouvrir gerant <id-ingredient> [autres-id...]
+php bin/console app:inventaire saisir <id-inventaire> <id-ingredient>=<quantite> [...]
+php bin/console app:inventaire consulter <id-inventaire>
+php bin/console app:inventaire valider <id-inventaire>
+```
+
+Ouvrir l’inventaire **avant** de compter. La saisie accepte zéro, affiche les écarts et ne modifie pas le stock. Si un ingrédient a bougé, même sans changement de solde, la validation de l’ensemble est refusée. `app:inventaire recompter <id-inventaire>` reprend le théorique et efface les anciennes saisies pour un nouveau comptage. Une perte (`CASSE`, `PEREMPTION` ou `ERREUR_CUISINE`) ou une correction physique peut laisser des réservations à découvert : `app:stock:disponibilite` signale alors les portions concernées. Aucun stock négatif ni annulation automatique.
+
 ## Vérifier l’installation
 
 ```sh

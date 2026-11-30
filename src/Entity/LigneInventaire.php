@@ -22,11 +22,15 @@ class LigneInventaire
     #[ORM\Column(type: 'decimal', precision: 18, scale: 6), Assert\NotBlank, Assert\Regex(Decimal::MATIERE)]
     public string $theorique = '0';
 
-    #[ORM\Column(type: 'decimal', precision: 18, scale: 6), Assert\NotBlank, Assert\Regex(Decimal::MATIERE)]
-    public string $comptee = '0';
+    #[ORM\Column(type: 'decimal', precision: 18, scale: 6, nullable: true), Assert\Regex(Decimal::MATIERE)]
+    public ?string $comptee = null;
 
-    public function ecart(): string
+    // 0 = journal encore vide ; null = brouillon antérieur au suivi des mouvements.
+    #[ORM\Column(nullable: true)]
+    public ?int $dernierMouvementId = null;
+
+    public function ecart(): ?string
     {
-        return bcsub($this->comptee, $this->theorique, 6);
+        return $this->comptee === null ? null : bcsub($this->comptee, $this->theorique, 6);
     }
 }

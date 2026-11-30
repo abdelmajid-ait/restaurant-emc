@@ -36,4 +36,15 @@ final class MouvementStockRepository extends ServiceEntityRepository
             'SELECT ingredient_id, SUM(quantite) FROM mouvement_stock GROUP BY ingredient_id'
         );
     }
+
+    /** @return array{theorique: string, dernier: int} À lire sous le verrou de l'ingrédient. */
+    public function etatComptage(Ingredient $ingredient): array
+    {
+        $etat = $this->getEntityManager()->getConnection()->fetchAssociative(
+            'SELECT COALESCE(SUM(quantite), 0) AS theorique, COALESCE(MAX(id), 0) AS dernier FROM mouvement_stock WHERE ingredient_id = ?',
+            [$ingredient->getId()]
+        );
+
+        return ['theorique' => (string) $etat['theorique'], 'dernier' => (int) $etat['dernier']];
+    }
 }
