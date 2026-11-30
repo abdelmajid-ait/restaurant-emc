@@ -31,6 +31,7 @@
                 {% else %}<li>Aucune mention relevée lors du contrôle.</li>{% endfor %}</ul>
         {% endif %}
         <p>Relisez l’étiquette ou la fiche fournisseur. Les valeurs proposées reprennent les mentions actuellement affichées ; la validation les remplace par votre contrôle.</p>
+        <p>Si l’étiquette nomme un allergène absent de la liste, <a href="{{ path('admin_creer', {rubrique: 'allergenes'}) }}">ajoutez-le au référentiel</a>, puis revenez vérifier le produit.</p>
         {{ form_start(form) }}{{ form_widget(form) }}<button>Valider la vérification</button>{{ form_end(form) }}
     </section>
 {% endblock %}

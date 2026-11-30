@@ -16,7 +16,7 @@
                 {% elseif champ == 'etatAllergenes' %}<a href="{{ path('admin_allergenes', {id: objet.id}) }}">{{ objet.etatAllergenes == 'VERIFIE' ? 'Vérifiés' : (objet.etatAllergenes == 'CONFLIT' ? 'Conflit à vérifier' : 'Information à confirmer') }}</a>
                 {% else %}{{ objet.(champ) ?? '—' }}{% endif %}
             </td>{% endfor %}
-            <td><a href="{{ path('admin_editer', {rubrique: rubrique.value, id: objet.id}) }}">{{ rubrique.value == 'receptions' and objet.etat == 'VALIDE' ? 'Consulter' : 'Modifier' }}</a></td>
+            <td><a href="{{ path('admin_editer', {rubrique: rubrique.value, id: objet.id}) }}">{{ rubrique.value == 'allergenes' or (rubrique.value == 'receptions' and objet.etat == 'VALIDE') ? 'Consulter' : 'Modifier' }}</a></td>
         </tr>{% else %}<tr><td colspan="{{ rubrique.colonnes|length + 1 }}">Aucune fiche pour le moment.</td></tr>{% endfor %}
         </tbody></table></div>
     </section>

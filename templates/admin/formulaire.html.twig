@@ -9,7 +9,7 @@
             {% include 'carte/_allergenes.html.twig' with {plat: rubrique.value == 'menus' ? null : objet, menu: rubrique.value == 'menus' ? objet : null, allergenes: allergenes} only %}
         </section>
     {% endif %}
-    {% if lectureSeule %}<p class="alerte">Réception validée : les quantités et les coûts sont inscrits dans le journal.</p>{% endif %}
+    {% if lectureSeule and rubrique.value == 'receptions' %}<p class="alerte">Réception validée : les quantités et les coûts sont inscrits dans le journal.</p>{% endif %}
     {% if compositionFigee %}<p class="alerte">Une portion en cours utilise cette recette. Sa composition et son rendement restent figés jusqu’à la fin du service.</p>{% endif %}
     <div class="carte edition">
         {{ form_start(form) }}{{ form_errors(form) }}

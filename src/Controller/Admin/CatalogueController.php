@@ -7,7 +7,7 @@ namespace App\Controller\Admin;
 use App\Admin\{EditionCatalogue, Rubrique};
 use App\Allergenes\AllergenesCarte;
 use App\Domain\ReceptionAchat;
-use App\Entity\{Achat, Ingredient, Menu, MouvementStock, ProduitAchete, Recette, Utilisateur};
+use App\Entity\{Achat, Allergene, Ingredient, Menu, MouvementStock, ProduitAchete, Recette, Utilisateur};
 use App\Form\CatalogueType;
 use Doctrine\DBAL\Exception\ConstraintViolationException;
 use Doctrine\DBAL\LockMode;
@@ -81,7 +81,7 @@ final class CatalogueController extends AbstractController
         if ($ecriture && $classe === Recette::class) {
             $this->edition->verrouillerRecettes();
         }
-        $objet = $id === null ? new $classe() : $this->em->find($classe, $id, $ecriture ? LockMode::PESSIMISTIC_WRITE : null);
+        $objet = $id === null ? new $classe() : $this->em->find($classe, $id, $ecriture ? LockMode::PESSIMISTIC_WRITE : LockMode::NONE);
         if ($objet === null) {
             throw $this->createNotFoundException();
         }
@@ -92,7 +92,7 @@ final class CatalogueController extends AbstractController
             }
             $objet->type = $type;
         }
-        $lectureSeule = $objet instanceof Achat && $objet->etat === 'VALIDE';
+        $lectureSeule = ($objet instanceof Achat && $objet->etat === 'VALIDE') || ($objet instanceof Allergene && $id !== null);
         $compositionFigee = $objet instanceof Recette && $this->edition->compositionEnService($objet);
         $form = $this->createForm(CatalogueType::class, $objet, [
             'data_class' => $classe, 'rubrique' => $rubrique, 'disabled' => $lectureSeule,

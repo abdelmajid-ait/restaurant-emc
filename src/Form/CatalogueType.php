@@ -47,6 +47,9 @@ final class CatalogueType extends AbstractType
                 $builder->add('ean', TextType::class, ['label' => 'Code EAN (8 ou 13 chiffres)', 'required' => false]);
                 $builder->add('utilisable', CheckboxType::class, ['label' => 'Référence utilisable en cuisine', 'required' => false]);
                 break;
+            case Rubrique::Allergenes:
+                $builder->add('code', TextType::class, ['label' => 'Code unique (ex. SARRASIN)'] + $texte);
+                break;
             case Rubrique::Fournisseurs:
                 $builder->add('contact', TextType::class, $texte);
                 break;
