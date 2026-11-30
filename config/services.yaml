@@ -32,6 +32,9 @@ when@dev:
 
 when@test:
     services:
+        Symfony\Contracts\HttpClient\HttpClientInterface:
+            class: Symfony\Component\HttpClient\MockHttpClient
+            arguments: [[]]
         App\DataFixtures\:
             resource: '../src/DataFixtures/'
             autowire: true
