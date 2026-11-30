@@ -1,0 +1,12 @@
+.git
+.env*
+!.env
+!.env.test
+**/*.decrypt.private.php
+auth.json
+vendor
+var
+.phpunit.cache
+phpunit.xml
+public/bundles
+config/reference.php

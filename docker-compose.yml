@@ -1,0 +1,55 @@
+services:
+  configuration:
+    image: php:8.3-apache-bookworm
+    command: ["sh", "/opt/restaurant/configurer.sh"]
+    volumes:
+      - ./docker/configurer.sh:/opt/restaurant/configurer.sh:ro
+      - configuration:/run/restaurant
+      - mysql_admin:/run/mysql-admin
+
+  db:
+    image: mysql:8.4
+    depends_on:
+      configuration:
+        condition: service_completed_successfully
+    environment:
+      MYSQL_DATABASE: restaurant_emc
+      MYSQL_USER: restaurant
+      MYSQL_PASSWORD_FILE: /run/restaurant/mysql-password
+      MYSQL_ROOT_PASSWORD_FILE: /run/mysql-admin/password
+      MYSQL_ROOT_HOST: localhost
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - mysql_admin:/run/mysql-admin:ro
+      - configuration:/run/restaurant:ro
+      - ./docker/base-test.sql:/docker-entrypoint-initdb.d/10-base-test.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$(cat /run/restaurant/mysql-password)" mysql --protocol=TCP -h 127.0.0.1 -u restaurant restaurant_emc -e "SELECT 1" >/dev/null']
+      interval: 5s
+      timeout: 4s
+      start_period: 90s
+      retries: 12
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: prod
+      DEFAULT_URI: http://127.0.0.1:${HTTP_PORT:-8080}
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:8080"
+    volumes:
+      - configuration:/run/restaurant:ro
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1:8080/carte"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 6
+
+volumes:
+  mysql_data:
+  mysql_admin:
+  configuration:
