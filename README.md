@@ -2,7 +2,7 @@
 
 **PFE Challenge EMC · Sujet 2.** Application pour un restaurant de 60 couverts : publier une carte saisonnière, prendre en salle une commande de plats ou de menus au choix, suivre chaque portion en cuisine et connaître son coût matière une fois servie.
 
-**Niveau 1 — Modéliser.** Les 23 entités Doctrine, la migration MySQL et le back-office sont opérationnels. Le gérant peut gérer les ingrédients, conditionnements, fournisseurs, réceptions, recettes, menus, cartes, tarifs, tables et utilisateurs. Une réception reste modifiable en brouillon ; sa validation enregistre les entrées de stock et recalcule les coûts moyens dans une transaction.
+**Niveau 2 — Faire respecter les règles.** Le back-office gère le catalogue et les achats. Les services métier et les commandes console contrôlent la disponibilité des plats et menus, la consommation au service, les pertes et les inventaires physiques. Une réception reste modifiable en brouillon ; sa validation alimente le stock et recalcule le CUMP (coût unitaire moyen pondéré).
 
 ## Architecture
 
@@ -68,4 +68,14 @@ php bin/console lint:twig
 php bin/console doctrine:schema:validate
 ```
 
-Les tests PHPUnit des règles de stock et du service sont prévus au niveau 2. Les écrans opérationnels salle/cuisine, Open Food Facts et la livraison Docker suivront aux niveaux suivants.
+### Exécuter PHPUnit sur MySQL 8
+
+Renseigner `DATABASE_URL` dans `.env.test.local` (ou dans l’environnement du processus). Il s’agit de l’URL de base **sans** suffixe `_test` : Symfony ne lit pas `.env.local` en environnement `test` et Doctrine ajoute `_test` au nom de base. Le compte MySQL doit avoir accès à cette base de test. Depuis `restaurant-emc/` :
+
+```sh
+php bin/console doctrine:database:create --env=test --if-not-exists
+php bin/console doctrine:migrations:migrate --env=test --no-interaction
+php bin/phpunit
+```
+
+Les tests construisent leurs propres recettes, réceptions et commandes ; aucune fixture de démonstration ni mot de passe n’est nécessaire. Le test de concurrence ouvre deux connexions InnoDB distinctes pour vérifier la réservation du dernier stock et la double confirmation du service. Les écrans salle/cuisine et le tableau de bord relèvent du niveau 3.
