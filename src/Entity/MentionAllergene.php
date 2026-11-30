@@ -13,12 +13,23 @@ class MentionAllergene
 {
     use Identifie;
 
+    public const TYPES = ['CONTIENT', 'TRACE'];
+
     #[ORM\ManyToOne, ORM\JoinColumn(nullable: false), Assert\NotNull]
     public ?ProduitAchete $produit = null;
 
     #[ORM\ManyToOne, ORM\JoinColumn(nullable: false), Assert\NotNull]
     public ?Allergene $allergene = null;
 
-    #[ORM\Column(length: 12), Assert\Choice(['CONTIENT', 'TRACE'])]
+    #[ORM\Column(length: 12), Assert\Choice(choices: self::TYPES)]
     public string $mention = 'CONTIENT';
+
+    /** Dernière lecture de l’étiquette ; une synchronisation ne modifie jamais cette colonne. */
+    #[ORM\Column(length: 12, nullable: true), Assert\Choice(choices: self::TYPES)]
+    public ?string $mentionVerifiee = null;
+
+    public static function plusForte(?string $connue, string $nouvelle): string
+    {
+        return $connue === 'CONTIENT' ? $connue : $nouvelle;
+    }
 }

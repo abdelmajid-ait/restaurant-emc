@@ -28,7 +28,7 @@ class ProduitAchete
     #[ORM\Column]
     public bool $utilisable = true;
 
-    #[ORM\Column(length: 16), Assert\Choice(['A_VERIFIER', 'CONFLIT', 'VERIFIE'])]
+    #[ORM\Column(length: 16), Assert\Choice(choices: ['A_VERIFIER', 'CONFLIT', 'VERIFIE'])]
     public string $etatAllergenes = 'A_VERIFIER';
 
     #[ORM\Column(length: 200, nullable: true), Assert\Length(max: 200)]
@@ -42,6 +42,13 @@ class ProduitAchete
 
     #[ORM\ManyToOne]
     public ?Utilisateur $validateur = null;
+
+    /** @var array{ean: ?string, etat: string, mentions: array<string, string>, inconnus: list<string>}|null */
+    #[ORM\Column(type: 'json', nullable: true)]
+    public ?array $releveOff = null;
+
+    #[ORM\Column(options: ['default' => 0])]
+    public int $revisionAllergenes = 0;
 
     #[Assert\IsTrue(message: 'La clé de contrôle du code EAN est incorrecte.')]
     public function isEanValide(): bool

@@ -132,12 +132,14 @@ final class StockFixtures extends Fixture
     private function mentions(ObjectManager $manager, Utilisateur $gerant, \DateTimeImmutable $date): void
     {
         $mentions = ['Lait' => ['Lait', 'Beurre', 'Crème', 'Yaourt', 'Fromage frais', 'Parmesan'], 'Gluten' => ['Farine', 'Semoule'], 'Œufs' => ['Œuf'], 'Fruits à coque' => ['Noix', 'Amande'], 'Poisson' => ['Merlu', 'Sardine'], 'Moutarde' => ['Moutarde'], 'Crustacés' => ['Crevette']];
-        foreach ($mentions as $nom => $produits) {
-            $allergene = new Allergene();
-            $allergene->nom = $nom;
-            $allergene->code = $nom;
-            $manager->persist($allergene);
-            foreach ($produits as $matiere) {
+        foreach (Allergene::TAXONOMIE_OFF as $nom) {
+            $allergene = $manager->getRepository(Allergene::class)->findOneBy(['code' => $nom]);
+            if ($allergene === null) {
+                $allergene = new Allergene();
+                $allergene->nom = $allergene->code = $nom;
+                $manager->persist($allergene);
+            }
+            foreach ($mentions[$nom] ?? [] as $matiere) {
                 $produit = $this->getReference('produit.'.$matiere, ProduitAchete::class);
                 $produit->etatAllergenes = 'VERIFIE';
                 $produit->sourceAllergenes = 'Étiquette de démonstration';
@@ -146,6 +148,7 @@ final class StockFixtures extends Fixture
                 $mention = new MentionAllergene();
                 $mention->produit = $produit;
                 $mention->allergene = $allergene;
+                $mention->mentionVerifiee = $mention->mention;
                 $manager->persist($mention);
             }
         }
