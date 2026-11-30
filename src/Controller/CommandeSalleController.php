@@ -53,7 +53,7 @@ final class CommandeSalleController extends AbstractController
         }
         $total = '0.00';
         foreach ($lignes as $ligne) {
-            $total = bcadd($total, $ligne['prixHt'], 2);
+            $total = bcadd($total, $ligne['vente']['prixHt'], 2);
         }
 
         return $this->render('salle/commande.html.twig', [

@@ -39,7 +39,7 @@ final readonly class PanierSalle
         $article = $articles[$cle];
         $lignes[$cle]['libelle'] = (string) $article['offre'];
         $lignes[$cle]['plats'] = array_map(static fn (OptionMenu $o): string => $o->plat->nom, $article['choix']);
-        $lignes[$cle]['prixHt'] = $article['offre']->prixHt;
+        $lignes[$cle]['vente'] = $article['venteAttendue'];
         $this->requete->getSession()->set('panier.'.$commande->getId(), $lignes);
     }
 
@@ -61,8 +61,8 @@ final readonly class PanierSalle
         $articles = [];
         foreach ($lignes as $cle => $ligne) {
             $offre = $offres[$ligne['offre']] ?? throw new \DomainException('Une offre n’est plus à la carte. Retirez-la du panier.');
-            $prix = $ligne['prixHt'] ?? $offre->prixHt;
-            $offre->verifierPrix($prix);
+            $vente = $ligne['vente'] ?? $offre->conditionsVente();
+            $offre->verifierVente($vente);
             if (!$offre->menu && $ligne['choix'] !== []) {
                 throw new \DomainException('Un plat à la carte ne prend pas d’option de menu.');
             }
@@ -72,7 +72,7 @@ final readonly class PanierSalle
                 $option = $id ? $this->em->find(OptionMenu::class, $id) : null;
                 $options[] = $option ?? throw new \DomainException('Choix de menu inconnu.');
             }
-            $articles[$cle] = ['offre' => $offre, 'choix' => $offre->menu?->ordonnerChoix($options) ?? [], 'prixHtAttendu' => $prix];
+            $articles[$cle] = ['offre' => $offre, 'choix' => $offre->menu?->ordonnerChoix($options) ?? [], 'venteAttendue' => $vente];
         }
 
         return $articles;

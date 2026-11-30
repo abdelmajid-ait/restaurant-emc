@@ -11,7 +11,7 @@
         {% if blocage %}<p class="alerte erreur" role="alert">Panier bloqué : {{ blocage }}</p>{% endif %}
         {% if panier %}
             <ul>{% for cle, ligne in panier %}
-                <li><strong>{{ ligne.libelle }}</strong> · {{ ligne.prixHt }} MAD HT
+                <li><strong>{{ ligne.libelle }}</strong> · {{ ligne.vente.prixHt }} MAD HT
                     {% if ligne.plats %}— {{ ligne.plats|join(' / ') }}{% endif %}
                     <form class="en-ligne" method="post" action="{{ path('salle_retirer', {id: commande.id, cle: cle}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('panier-' ~ commande.id) }}"><button class="secondaire">Retirer</button>

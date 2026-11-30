@@ -37,9 +37,19 @@ class OffreCarte
         return (string) ($this->plat ?? $this->menu);
     }
 
-    public function verifierPrix(string $attendu): void
+    /** @return array{plat: ?int, menu: ?int, prixHt: string} Ce que le serveur a mis au panier. */
+    public function conditionsVente(): array
     {
-        if (bccomp($this->prixHt, $attendu, 2) !== 0) {
+        return ['plat' => $this->plat?->getId(), 'menu' => $this->menu?->getId(), 'prixHt' => $this->prixHt];
+    }
+
+    /** @param array{plat: ?int, menu: ?int, prixHt: string} $attendu */
+    public function verifierVente(array $attendu): void
+    {
+        if ($this->plat?->getId() !== $attendu['plat'] || $this->menu?->getId() !== $attendu['menu']) {
+            throw new \DomainException('L’article proposé a changé. Retirez-le du panier et choisissez sur la carte à jour.');
+        }
+        if (bccomp($this->prixHt, $attendu['prixHt'], 2) !== 0) {
             throw new \DomainException('Le prix de '.$this.' a changé. Retirez cet article et ajoutez-le au nouveau prix.');
         }
     }

@@ -27,7 +27,7 @@ class Commande
     #[ORM\Column(nullable: true)]
     public ?\DateTimeImmutable $clotureeLe = null;
 
-    #[ORM\Column(length: 12), Assert\Choice(['OUVERTE', 'CLOTUREE', 'ANNULEE'])]
+    #[ORM\Column(length: 12), Assert\Choice(choices: ['OUVERTE', 'CLOTUREE', 'ANNULEE'])]
     public string $etat = 'OUVERTE';
 
     public function __construct()

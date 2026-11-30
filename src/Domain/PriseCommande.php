@@ -18,7 +18,7 @@ final readonly class PriseCommande
     }
 
     /**
-     * @param list<array{offre: OffreCarte, choix?: list<OptionMenu>, prixHtAttendu?: string}> $panier Une entrée par unité vendue.
+     * @param list<array{offre: OffreCarte, choix?: list<OptionMenu>, venteAttendue?: array{plat: ?int, menu: ?int, prixHt: string}}> $panier Une entrée par unité vendue.
      * @return list<PortionCuisine> Dans l'ordre des lignes, puis des étapes du menu.
      */
     public function envoyer(Commande $commande, array $panier, ?\DateTimeImmutable $date = null): array
@@ -38,8 +38,13 @@ final readonly class PriseCommande
             foreach ($panier as $article) {
                 $offre = $article['offre'];
                 $this->em->refresh($offre, LockMode::PESSIMISTIC_READ);
-                if (isset($article['prixHtAttendu'])) {
-                    $offre->verifierPrix($article['prixHtAttendu']);
+                if (isset($article['venteAttendue'])) {
+                    $offre->verifierVente($article['venteAttendue']);
+                    $this->em->refresh($offre->carte, LockMode::PESSIMISTIC_READ);
+                    $jour = $date->setTime(0, 0);
+                    if ($offre->carte->debut > $jour || ($offre->carte->fin !== null && $offre->carte->fin < $jour)) {
+                        throw new \DomainException('Une offre n’est plus à la carte. Retirez-la du panier.');
+                    }
                 }
                 $choix = $article['choix'] ?? [];
                 if ($offre->menu !== null) {
