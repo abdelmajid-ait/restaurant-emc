@@ -53,11 +53,16 @@ class ProduitAchete
     #[Assert\IsTrue(message: 'La clé de contrôle du code EAN est incorrecte.')]
     public function isEanValide(): bool
     {
-        if ($this->ean === null) {
-            return true;
+        return $this->ean === null || self::codeBarresValide($this->ean);
+    }
+
+    public static function codeBarresValide(string $ean): bool
+    {
+        if (!preg_match('/^(?:[0-9]{8}|[0-9]{13})$/D', $ean)) {
+            return false;
         }
         $somme = 0;
-        foreach (str_split(strrev($this->ean)) as $position => $chiffre) {
+        foreach (str_split(strrev($ean)) as $position => $chiffre) {
             $somme += (int) $chiffre * ($position % 2 === 0 ? 1 : 3);
         }
 

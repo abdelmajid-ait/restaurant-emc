@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Allergenes;
 
-use App\Entity\{Allergene, MentionAllergene};
+use App\Entity\{Allergene, MentionAllergene, ProduitAchete};
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -20,7 +20,7 @@ final readonly class OpenFoodFacts
     public function rechercher(?string $ean): array
     {
         $releve = ['ean' => $ean, 'etat' => 'Code-barres absent ou invalide', 'mentions' => [], 'inconnus' => []];
-        if (!preg_match('/^(?:[0-9]{8}|[0-9]{13})$/D', $ean ?? '')) {
+        if ($ean === null || !ProduitAchete::codeBarresValide($ean)) {
             return $releve;
         }
         try {

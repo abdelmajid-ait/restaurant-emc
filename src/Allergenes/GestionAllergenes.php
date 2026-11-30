@@ -42,6 +42,9 @@ final readonly class GestionAllergenes
         $releve = $this->off->rechercher($produit->ean);
         $this->em->getConnection()->transactional(function () use ($produit, $revision, $releve): void {
             $this->verrouiller($produit, $revision);
+            if ($produit->ean !== $releve['ean']) {
+                throw new \DomainException('Le code-barres a changé pendant la recherche. Relancez la synchronisation.');
+            }
             $mentions = $this->mentions($produit);
             $controle = [];
             foreach ($mentions as $code => $ligne) {
@@ -49,14 +52,17 @@ final readonly class GestionAllergenes
                     $controle[$code] = $ligne->mentionVerifiee;
                 }
             }
-            $catalogue = $this->catalogue();
+            $observees = [];
             foreach ($releve['mentions'] as $code => $valeur) {
-                $ligne = $mentions[$code] ?? $this->nouvelleMention($produit, $catalogue[$code]);
-                $ligne->mention = MentionAllergene::plusForte($mentions[$code]->mention ?? null, $valeur);
+                $allergene = $this->referenceOff($code);
+                $cle = $allergene->code;
+                $observees[$cle] = $valeur;
+                $ligne = $mentions[$cle] ?? $this->nouvelleMention($produit, $allergene);
+                $ligne->mention = MentionAllergene::plusForte($mentions[$cle]->mention ?? null, $valeur);
             }
             $exploitable = $releve['etat'] === OpenFoodFacts::EXPLOITABLE;
             // Un champ absent n’est pas une contradiction. Une mention positive divergente en est une.
-            $divergence = array_diff_assoc($releve['mentions'], $controle) !== [] || ($exploitable && $controle != $releve['mentions']);
+            $divergence = $exploitable ? $controle != $observees : array_diff_assoc($observees, $controle) !== [];
             if ($produit->verifieLe !== null && $divergence) {
                 $produit->etatAllergenes = 'CONFLIT';
             } elseif (!$exploitable && $produit->etatAllergenes !== 'CONFLIT') {
@@ -100,6 +106,19 @@ final readonly class GestionAllergenes
             ++$produit->revisionAllergenes;
             $this->em->flush();
         });
+    }
+
+    private function referenceOff(string $code): Allergene
+    {
+        // La collation de la base fait foi, y compris pour les anciens codes (ex. « LAIT »).
+        $repo = $this->em->getRepository(Allergene::class);
+        $allergene = $repo->findOneBy(['code' => $code]);
+        if ($allergene !== null) {
+            return $allergene;
+        }
+        $this->em->getConnection()->executeStatement('INSERT INTO allergene (code, nom) VALUES (?, ?) ON DUPLICATE KEY UPDATE id = id', [$code, $code]);
+
+        return $repo->findOneBy(['code' => $code]);
     }
 
     private function nouvelleMention(ProduitAchete $produit, Allergene $allergene): MentionAllergene
