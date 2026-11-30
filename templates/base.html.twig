@@ -10,6 +10,7 @@
 <body>
 <header class="barre">
     <a class="marque" href="{{ path('accueil') }}">Restaurant EMC</a>
+    <a href="{{ path('carte_du_jour') }}">Carte du jour</a>
     {% if app.user %}
         <nav class="espaces" aria-label="Espaces de travail">
             {% if is_granted('ROLE_SERVEUR') %}<a href="{{ path('salle_accueil') }}">Salle</a>{% endif %}

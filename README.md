@@ -2,7 +2,7 @@
 
 **PFE Challenge EMC · Sujet 2.** Application pour un restaurant de 60 couverts : publier une carte saisonnière, prendre en salle une commande de plats ou de menus au choix, suivre chaque portion en cuisine et connaître son coût matière une fois servie.
 
-**Niveau 3 — En faire un produit.** Le serveur compose les commandes par table, la cuisine suit les portions et le gérant consulte les marges et les besoins de stock. Ces écrans et les commandes console utilisent les mêmes services transactionnels. Le back-office gère le catalogue et les achats ; une réception validée alimente le stock et recalcule le CUMP (coût unitaire moyen pondéré).
+**Niveau 4 — S’ouvrir au monde.** La [carte du jour](http://127.0.0.1:8000/carte) affiche les allergènes des plats et de chaque choix de menu. Le gérant peut rechercher un produit acheté sur Open Food Facts par son code-barres et vérifier les mentions sur l’étiquette. En service, la salle, la cuisine et le tableau de bord continuent d’utiliser les mêmes données de commande et de stock.
 
 ## Architecture
 
@@ -43,6 +43,14 @@ Le jeu initial contient **50 ingrédients et références**, quatre fournisseurs
 Le panier est un brouillon de la session pour une commande. La carte du jour tient compte des dates inclusives de chaque carte ; la disponibilité affichée tient compte des articles déjà au panier. À l’envoi, le stock est revérifié sous verrou : en cas de refus, le brouillon reste modifiable et aucune portion n’est créée. Chaque confirmation de service débite les ingrédients une seule fois.
 
 Le tableau de bord utilise les prix répartis et les coûts historiques des portions, y compris pour un menu partiellement servi. Une suggestion apparaît si le **disponible** est strictement inférieur au seuil : `quantité suggérée = seuil − disponible`. Elle exprime un besoin en unité de stock, pas une commande fournisseur.
+
+### Allergènes : du produit à la carte
+
+Dans **Back-office → Produits achetés**, ouvrir la colonne **Allergènes**. **Synchroniser depuis Open Food Facts** interroge l’[API produits v2](https://openfoodfacts.github.io/openfoodfacts-server/api/) avec l’EAN de la référence. La fiche indique le résultat, la date, les mentions et les éventuels tags à interpréter. Le seul EAN des fixtures est un code de démonstration : pour une recherche réelle, saisir le code imprimé sur le produit concerné. Données Open Food Facts sous [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
+
+Un relevé externe n’est pas une validation. Si la fiche est introuvable, incomplète ou indisponible, les mentions connues restent affichées avec **« Information à confirmer »**. Une divergence avec l’étiquette signale un conflit. Le gérant peut corriger chaque mention et confirmer sa lecture en renseignant la source ; la fiche conserve le dernier contrôle (source, date, validateur et mentions) séparément du dernier relevé externe. Changer d’EAN exige un nouveau contrôle.
+
+`/carte` est consultable sans connexion. La carte publique, la prise de commande et les fiches de recettes lisent les données locales, même si l’API est indisponible. Sans suivi par lot, elles cumulent toutes les références utilisables en cuisine, y compris dans les bases imbriquées. **Contient** prime sur **Traces possibles** pour le même allergène. Un ingrédient sans référence utilisable ou un seul produit non vérifié suffit à signaler l’incertitude ; les menus la détaillent par option.
 
 ## Utiliser les règles de stock en console
 
@@ -90,4 +98,4 @@ php bin/console doctrine:migrations:migrate --env=test --no-interaction
 php bin/phpunit
 ```
 
-Les tests construisent leurs propres recettes, réceptions et commandes ; aucune fixture de démonstration ni mot de passe n’est nécessaire. Le test de concurrence ouvre deux connexions InnoDB distinctes pour vérifier la réservation du dernier stock et la double confirmation du service. Pour les seuls parcours HTTP (rôles, salle, cuisine et tableau de bord), lancer `php bin/phpunit tests/Functional`.
+Les tests construisent leurs propres recettes, réceptions et commandes ; aucune fixture de démonstration ni mot de passe n’est nécessaire. Le test de concurrence ouvre deux connexions InnoDB distinctes pour vérifier la réservation du dernier stock et la double confirmation du service. Pour les seuls parcours HTTP, lancer `php bin/phpunit tests/Functional`. Les tests Open Food Facts utilisent `MockHttpClient` et ne nécessitent aucun accès réseau externe.

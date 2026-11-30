@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Admin\{EditionCatalogue, Rubrique};
+use App\Allergenes\AllergenesCarte;
 use App\Domain\ReceptionAchat;
 use App\Entity\{Achat, Ingredient, Menu, MouvementStock, ProduitAchete, Recette, Utilisateur};
 use App\Form\CatalogueType;
@@ -23,6 +24,7 @@ final class CatalogueController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly EditionCatalogue $edition,
+        private readonly AllergenesCarte $allergenes,
         private readonly UserPasswordHasherInterface $hasher,
     ) {
     }
@@ -127,6 +129,7 @@ final class CatalogueController extends AbstractController
         return $this->render('admin/formulaire.html.twig', [
             'rubriques' => Rubrique::cases(), 'rubrique' => $rubrique, 'objet' => $objet, 'form' => $form,
             'lectureSeule' => $lectureSeule, 'compositionFigee' => $compositionFigee,
+            'allergenes' => !$ecriture && $id !== null && ($objet instanceof Recette || $objet instanceof Menu) ? $this->allergenes->fiches([$objet]) : null,
         ]);
     }
 

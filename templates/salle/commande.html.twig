@@ -33,6 +33,7 @@
         <section class="carte" id="offre-{{ offre.id }}">
             <p class="surtitre">{{ offre.carte.nom }} · {{ offre.menu ? 'Menu' : 'Plat' }}</p>
             <h3>{{ offre }}</h3><p>{{ offre.prixHt }} MAD HT · <strong>{{ dispoOffres[offre.id] ? 'Disponible' : 'Indisponible' }}</strong></p>
+            {% include 'carte/_allergenes.html.twig' with {plat: offre.plat, menu: offre.menu, allergenes: allergenes} only %}
             <form method="post" action="{{ path('salle_ajouter', {id: commande.id, offre: offre.id}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('panier-' ~ commande.id) }}">
                 {% for etape in offre.menu ? offre.menu.etapes : [] %}

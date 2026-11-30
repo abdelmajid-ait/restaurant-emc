@@ -1,0 +1,14 @@
+{% if plat %}
+    {% include 'carte/_mentions.html.twig' with {bilan: allergenes.recettes[plat.id]} only %}
+{% else %}
+    <p><strong>Allergènes possibles pour le menu, tous choix confondus</strong></p>
+    {% include 'carte/_mentions.html.twig' with {bilan: allergenes.menus[menu.id]} only %}
+    <details><summary>Plats et allergènes par choix</summary>
+        {% for etape in menu.etapes %}
+            <p><strong>{{ etape.nom }}</strong></p>
+            <dl>{% for option in etape.options %}
+                <dt>{{ option.plat.nom }}</dt><dd data-option="{{ option.id }}">{% include 'carte/_mentions.html.twig' with {bilan: allergenes.recettes[option.plat.id]} only %}</dd>
+            {% endfor %}</dl>
+        {% endfor %}
+    </details>
+{% endif %}

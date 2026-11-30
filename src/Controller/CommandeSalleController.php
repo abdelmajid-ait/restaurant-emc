@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Allergenes\AllergenesCarte;
 use App\Domain\{DisponibiliteStock, GestionTables, PriseCommande};
 use App\Entity\Commande;
 use App\Repository\{OffreCarteRepository, PortionCuisineRepository};
@@ -20,7 +21,7 @@ final class CommandeSalleController extends AbstractController
     }
 
     #[Route('', name: 'salle_commande', methods: ['GET'])]
-    public function consulter(Commande $commande, DisponibiliteStock $stock, PortionCuisineRepository $portions): Response
+    public function consulter(Commande $commande, DisponibiliteStock $stock, PortionCuisineRepository $portions, AllergenesCarte $allergenes): Response
     {
         $suivi = $portions->parLigne($commande);
         if ($commande->etat !== 'OUVERTE') {
@@ -59,6 +60,7 @@ final class CommandeSalleController extends AbstractController
         return $this->render('salle/commande.html.twig', [
             'commande' => $commande, 'suivi' => $suivi, 'panier' => $lignes, 'total' => $total,
             'offres' => $offres, 'dispoOffres' => $parOffre, 'dispoPlats' => $parPlat, 'blocage' => $blocage,
+            'allergenes' => $allergenes->fiches($offres),
             'version' => $this->versionPanier($lignes),
         ]);
     }
