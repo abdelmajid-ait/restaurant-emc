@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Domain\Decimal;
+use App\Repository\OffreCarteRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: OffreCarteRepository::class)]
 class OffreCarte
 {
     use Identifie;
@@ -34,5 +35,12 @@ class OffreCarte
     public function __toString(): string
     {
         return (string) ($this->plat ?? $this->menu);
+    }
+
+    public function verifierPrix(string $attendu): void
+    {
+        if (bccomp($this->prixHt, $attendu, 2) !== 0) {
+            throw new \DomainException('Le prix de '.$this.' a changé. Retirez cet article et ajoutez-le au nouveau prix.');
+        }
     }
 }

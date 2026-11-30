@@ -1,0 +1,69 @@
+{% extends 'service.html.twig' %}
+{% block title %}Table {{ commande.tableSalle.numero }} · Restaurant EMC{% endblock %}
+{% block contenu %}
+    <a href="{{ path('salle_accueil') }}">← Plan de salle</a>
+    <p class="surtitre">Commande n° {{ commande.id }} · {{ commande.etat == 'OUVERTE' ? 'Ouverte' : commande.etat }}</p>
+    <div class="entete"><h1>Table {{ commande.tableSalle.numero }}</h1><a href="#suivi">Voir le suivi en cuisine</a></div>
+    <p>{{ commande.couverts }} couvert(s) sur {{ commande.tableSalle.capacite }} places · {{ commande.serveur.identifiant }} · ouverture le {{ commande.ouverteLe|date('d/m à H:i') }}</p>
+    {% if commande.etat == 'OUVERTE' %}
+    <section class="carte" id="panier">
+        <h2>Panier à envoyer</h2>
+        {% if blocage %}<p class="alerte erreur" role="alert">Panier bloqué : {{ blocage }}</p>{% endif %}
+        {% if panier %}
+            <ul>{% for cle, ligne in panier %}
+                <li><strong>{{ ligne.libelle }}</strong> · {{ ligne.prixHt }} MAD HT
+                    {% if ligne.plats %}— {{ ligne.plats|join(' / ') }}{% endif %}
+                    <form class="en-ligne" method="post" action="{{ path('salle_retirer', {id: commande.id, cle: cle}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('panier-' ~ commande.id) }}"><button class="secondaire">Retirer</button>
+                    </form>
+                </li>
+            {% endfor %}</ul>
+            <strong>Total du panier : {{ total }} MAD HT</strong>
+            <form method="post" action="{{ path('salle_envoyer', {id: commande.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('envoyer-' ~ commande.id) }}">
+                <input type="hidden" name="version" value="{{ version }}">
+                <button type="submit" {% if blocage %}disabled{% endif %}>Envoyer en cuisine</button>
+            </form>
+        {% else %}<p>Le panier est vide. Ajoutez un plat ou composez un menu ci-dessous.</p>{% endif %}
+    </section>
+    <h2>Carte du jour</h2>
+    <p>La disponibilité tient compte du panier et des commandes en cours. Le stock est réservé à l’envoi.</p>
+    <div class="grille-service">
+    {% for offre in offres %}
+        <section class="carte" id="offre-{{ offre.id }}">
+            <p class="surtitre">{{ offre.carte.nom }} · {{ offre.menu ? 'Menu' : 'Plat' }}</p>
+            <h3>{{ offre }}</h3><p>{{ offre.prixHt }} MAD HT · <strong>{{ dispoOffres[offre.id] ? 'Disponible' : 'Indisponible' }}</strong></p>
+            <form method="post" action="{{ path('salle_ajouter', {id: commande.id, offre: offre.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('panier-' ~ commande.id) }}">
+                {% for etape in offre.menu ? offre.menu.etapes : [] %}
+                    <label for="etape-{{ offre.id }}-{{ etape.id }}">{{ etape.nom }}</label>
+                    <select id="etape-{{ offre.id }}-{{ etape.id }}" name="choix[{{ etape.id }}]" required>
+                        <option value="">Choisir un plat</option>
+                        {% for option in etape.options %}
+                            <option value="{{ option.id }}" {% if not dispoPlats[option.plat.id] %}disabled{% endif %}>{{ option.plat.nom }}{{ dispoPlats[option.plat.id] ? '' : ' — indisponible' }}</option>
+                        {% endfor %}
+                    </select>
+                {% endfor %}
+                <button type="submit" {% if not dispoOffres[offre.id] or blocage %}disabled{% endif %}>Ajouter au panier</button>
+            </form>
+        </section>
+    {% else %}<p>Aucune offre sur les cartes en vigueur.</p>{% endfor %}
+    </div>
+    {% endif %}
+    <section class="carte" id="suivi">
+        <div class="entete"><h2>Suivi en cuisine</h2><a href="{{ path('salle_commande', {id: commande.id, _fragment: 'suivi'}) }}">Actualiser le suivi</a></div>
+        {% set statuts = {'EN_ATTENTE': 'En attente', 'EN_PREPARATION': 'En préparation', 'PRET': 'Prête', 'SERVI': 'Servie', 'ANNULE': 'Annulée'} %}
+        {% for portions in suivi %}
+            <h3>{{ portions[0].ligne.libelleVendu }} · {{ portions[0].ligne.prixVenduHt }} MAD HT</h3>
+            <ul>{% for portion in portions %}
+                <li>{{ portion.optionMenu ? portion.optionMenu.etape.nom ~ ' : ' : '' }}{{ portion.libellePlat }} — <strong>{{ statuts[portion.statut] }}</strong></li>
+            {% endfor %}</ul>
+        {% else %}<p>Aucune portion envoyée.</p>{% endfor %}
+    </section>
+    {% if commande.etat == 'OUVERTE' %}
+        <form method="post" action="{{ path('salle_cloturer', {id: commande.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('cloturer-' ~ commande.id) }}">
+            <button class="secondaire">Clôturer la table</button> Après traitement de toutes les portions.
+        </form>
+    {% endif %}
+{% endblock %}

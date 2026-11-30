@@ -4,6 +4,8 @@
     <p class="surtitre">Suivi des portions</p>
     <div class="entete"><h1>Écran cuisine</h1><a class="action secondaire" href="{{ path('cuisine_accueil') }}">Actualiser la file</a></div>
     <p>Dans chaque statut, la table dont le bon est le plus ancien apparaît en premier.</p>
+    {% if alertes %}<p class="alerte erreur" role="alert">Rupture de stock : {{ alertes|length }} portion(s) à arbitrer. Voir les ingrédients signalés sur les bons.</p>{% endif %}
+    {% set actions = {'EN_ATTENTE': ['EN_PREPARATION', 'Commencer'], 'EN_PREPARATION': ['PRET', 'Marquer prête'], 'PRET': ['SERVI', 'Confirmer le service']} %}
     <div class="grille-service">
     {% for statut, titre in {'EN_ATTENTE': 'En attente', 'EN_PREPARATION': 'En préparation', 'PRET': 'Prêtes', 'SERVI': 'Servies aujourd’hui'} %}
         <section class="carte" id="statut-{{ statut }}"><h2>{{ titre }}</h2>
@@ -14,6 +16,13 @@
                     <strong>{{ portion.libellePlat }}</strong><br>
                     {% if portion.optionMenu %}{{ portion.ligne.libelleVendu }} · {{ portion.optionMenu.etape.nom }}{% else %}À la carte{% endif %}<br>
                     Bon n° {{ portion.ligne.commande.id }} · envoyé le <time datetime="{{ portion.envoyeeLe|date('c') }}">{{ portion.envoyeeLe|date('d/m H:i') }}</time>
+                    {% if alertes[portion.id] is defined %}<p class="alerte erreur">À arbitrer : {{ alertes[portion.id]|join(', ') }}</p>{% endif %}
+                    {% if actions[statut] is defined %}
+                        <form method="post" action="{{ path('cuisine_passer', {id: portion.id, statut: actions[statut][0]}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('portion-' ~ portion.id) }}">
+                            <button type="submit">{{ actions[statut][1] }}</button>
+                        </form>
+                    {% endif %}
                 </article>
             {% endfor %}
         {% else %}<p>Aucune portion.</p>{% endfor %}

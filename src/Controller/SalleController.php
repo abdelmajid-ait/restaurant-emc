@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Domain\GestionTables;
 use App\Entity\{Commande, TableSalle};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\{Request, Response};
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/salle')]
@@ -32,5 +33,26 @@ final class SalleController extends AbstractController
             'tables' => $this->em->getRepository(TableSalle::class)->findBy([], ['numero' => 'ASC']),
             'ouvertes' => $parTable,
         ]);
+    }
+
+    #[Route('/tables/{id:table<\d+>}/ouvrir', name: 'salle_ouvrir', methods: ['POST'])]
+    public function ouvrir(TableSalle $table, Request $request, GestionTables $gestion): Response
+    {
+        if (!$this->isCsrfTokenValid('ouvrir-'.$table->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de validation expiré.');
+        }
+        try {
+            $couverts = filter_var($request->request->get('couverts'), FILTER_VALIDATE_INT);
+            if ($couverts === false || $couverts < 1) {
+                throw new \DomainException('Saisissez un nombre entier positif de couverts.');
+            }
+            $commande = $gestion->ouvrir($table, $couverts, $this->getUser());
+
+            return $this->redirectToRoute('salle_commande', ['id' => $commande->getId()], 303);
+        } catch (\DomainException $e) {
+            $this->addFlash('erreur', $e->getMessage());
+
+            return $this->redirectToRoute('salle_accueil', [], 303);
+        }
     }
 }

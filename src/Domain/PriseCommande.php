@@ -18,7 +18,7 @@ final readonly class PriseCommande
     }
 
     /**
-     * @param list<array{offre: OffreCarte, choix?: list<OptionMenu>}> $panier Une entrée par unité vendue.
+     * @param list<array{offre: OffreCarte, choix?: list<OptionMenu>, prixHtAttendu?: string}> $panier Une entrée par unité vendue.
      * @return list<PortionCuisine> Dans l'ordre des lignes, puis des étapes du menu.
      */
     public function envoyer(Commande $commande, array $panier, ?\DateTimeImmutable $date = null): array
@@ -38,6 +38,9 @@ final readonly class PriseCommande
             foreach ($panier as $article) {
                 $offre = $article['offre'];
                 $this->em->refresh($offre, LockMode::PESSIMISTIC_READ);
+                if (isset($article['prixHtAttendu'])) {
+                    $offre->verifierPrix($article['prixHtAttendu']);
+                }
                 $choix = $article['choix'] ?? [];
                 if ($offre->menu !== null) {
                     $this->relireMenu($offre->menu);

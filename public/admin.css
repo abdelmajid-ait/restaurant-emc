@@ -11,6 +11,11 @@ a { color: #12614b; }
 .espace-service { max-width: 94rem; margin: auto; }
 .grille-service { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1rem; align-items: start; }
 .grille-service .carte { margin: 0; }
+.espace-service form button { margin-top: .45rem; }
+.espace-service input[type="number"] { max-width: 5rem; }
+.en-ligne { display: inline; }
+#suivi { margin-top: 1.5rem; }
+button:disabled { cursor: not-allowed; background: #d8ded8; color: #49554d; }
 .disposition { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 88vh; }
 nav { background: #e8eee7; padding: 1.5rem 1rem; }
 nav a { display: block; border-radius: .35rem; padding: .5rem .75rem; text-decoration: none; }

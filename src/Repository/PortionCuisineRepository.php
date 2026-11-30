@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Entity\PortionCuisine;
+use App\Entity\{Commande, PortionCuisine};
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +14,21 @@ final class PortionCuisineRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, PortionCuisine::class);
+    }
+
+    /** @return array<int, list<PortionCuisine>> Une entrée par unité vendue, même pour un menu à plusieurs étapes. */
+    public function parLigne(Commande $commande): array
+    {
+        $portions = $this->createQueryBuilder('p')->addSelect('l', 'o', 'e')
+            ->join('p.ligne', 'l')->leftJoin('p.optionMenu', 'o')->leftJoin('o.etape', 'e')
+            ->where('l.commande = :commande')->setParameter('commande', $commande)
+            ->orderBy('l.id', 'ASC')->addOrderBy('p.id', 'ASC')->getQuery()->getResult();
+        $lignes = [];
+        foreach ($portions as $portion) {
+            $lignes[$portion->ligne->getId()][] = $portion;
+        }
+
+        return $lignes;
     }
 
     /** @return array<string, array<int, list<PortionCuisine>>> Tables classées par leur plus ancienne portion dans chaque statut. */

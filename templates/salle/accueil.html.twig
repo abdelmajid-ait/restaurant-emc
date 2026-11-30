@@ -9,7 +9,16 @@
                 {% for commande in ouvertes[table.id] ?? [] %}
                     <p><strong>Commande n° {{ commande.id }}</strong> · {{ commande.couverts }} couvert(s)<br>
                         {{ commande.serveur.identifiant }} · ouverte à {{ commande.ouverteLe|date('H:i') }}</p>
-                {% else %}<p>Table libre</p>{% endfor %}
+                    <a class="action" href="{{ path('salle_commande', {id: commande.id}) }}">Reprendre la commande n° {{ commande.id }}</a>
+                {% else %}
+                    <p>Table libre</p>
+                    <form method="post" action="{{ path('salle_ouvrir', {id: table.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('ouvrir-' ~ table.id) }}">
+                        <label for="couverts-{{ table.id }}">Nombre de couverts</label>
+                        <input type="number" id="couverts-{{ table.id }}" name="couverts" value="1" min="1" max="{{ table.capacite }}" required>
+                        <button type="submit">Ouvrir la table {{ table.numero }}</button>
+                    </form>
+                {% endfor %}
             </section>
         {% else %}<p>Aucune table configurée.</p>{% endfor %}
     </div>
