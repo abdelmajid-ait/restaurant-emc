@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use App\Domain\Decimal;
+use App\Domain\{CalculBesoins, Decimal};
 use App\Repository\RecetteRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -93,28 +93,6 @@ class Recette
     /** @return array<int, array{ingredient: Ingredient, quantite: string}> Quantités dans les unités du stock. */
     public function besoins(string $production = '1', array $chemin = []): array
     {
-        $id = spl_object_id($this);
-        if (isset($chemin[$id])) {
-            throw new \DomainException('Cycle entre préparations.');
-        }
-        $chemin[$id] = true;
-        $besoins = [];
-        foreach ($this->composants as $composant) {
-            $quantite = bcdiv(bcmul($composant->quantite, $production, 12), $this->rendement, 12);
-            if ($composant->ingredient !== null) {
-                $ingredient = $composant->ingredient;
-                $lignes = [['ingredient' => $ingredient, 'quantite' => $composant->unite->convertir($quantite, $ingredient->uniteStock)]];
-            } else {
-                $base = $composant->base;
-                $lignes = $base->besoins($composant->unite->convertir($quantite, $base->unite), $chemin);
-            }
-            foreach ($lignes as $ligne) {
-                $cle = spl_object_id($ligne['ingredient']);
-                $total = bcadd($besoins[$cle]['quantite'] ?? '0', $ligne['quantite'], 6);
-                $besoins[$cle] = ['ingredient' => $ligne['ingredient'], 'quantite' => $total];
-            }
-        }
-
-        return $besoins;
+        return (new CalculBesoins())->recette($this, $production, chemin: $chemin);
     }
 }

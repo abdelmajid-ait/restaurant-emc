@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use App\Domain\Decimal;
+use App\Domain\{ConversionUnites, Decimal};
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -28,11 +28,7 @@ class Unite
 
     public function convertir(string $quantite, self $cible): string
     {
-        if ($this->dimension !== $cible->dimension) {
-            throw new \DomainException('Conversion entre dimensions incompatibles.');
-        }
-
-        return bcdiv(bcmul($quantite, $this->facteur, 12), $cible->facteur, 6);
+        return (new ConversionUnites())->convertir($quantite, $this, $cible);
     }
 
     public function __toString(): string

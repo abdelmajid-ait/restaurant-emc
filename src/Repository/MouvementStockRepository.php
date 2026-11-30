@@ -28,4 +28,12 @@ final class MouvementStockRepository extends ServiceEntityRepository
 
         return (string) $query->getSingleScalarResult();
     }
+
+    /** @return array<int, string> Quantités comptables dans l'unité de stock. */
+    public function soldes(): array
+    {
+        return $this->getEntityManager()->getConnection()->fetchAllKeyValue(
+            'SELECT ingredient_id, SUM(quantite) FROM mouvement_stock GROUP BY ingredient_id'
+        );
+    }
 }

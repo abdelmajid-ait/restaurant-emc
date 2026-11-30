@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\DataFixtures;
 
-use App\Entity\{Commande, Ingredient, Inventaire, LigneCommande, LigneInventaire, MouvementStock, OffreCarte, PortionCuisine, TableSalle, Utilisateur};
+use App\Domain\{PriseCommande, ServiceCuisine};
+use App\Entity\{Commande, Ingredient, Inventaire, LigneInventaire, MouvementStock, OffreCarte, TableSalle, Utilisateur};
 use App\Repository\MouvementStockRepository;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
@@ -12,7 +13,7 @@ use Doctrine\Persistence\ObjectManager;
 
 final class SalleFixtures extends Fixture implements DependentFixtureInterface
 {
-    public function __construct(private readonly MouvementStockRepository $journal)
+    public function __construct(private readonly MouvementStockRepository $journal, private readonly PriseCommande $prise, private readonly ServiceCuisine $cuisine)
     {
     }
 
@@ -36,27 +37,30 @@ final class SalleFixtures extends Fixture implements DependentFixtureInterface
             $commande->serveur = $serveur;
             $commande->couverts = count($ventes);
             $commande->ouverteLe = new \DateTimeImmutable($horaire);
-            $manager->persist($commande);
-            $terminee = true;
-            foreach ($ventes as [$nom, $statuts]) {
+            $panier = [];
+            foreach ($ventes as [$nom]) {
                 $offre = $this->getReference('offre.'.$nom, OffreCarte::class);
-                $ligne = new LigneCommande($commande, $offre);
-                $manager->persist($ligne);
+                $choix = [];
+                foreach ($offre->menu?->getEtapes() ?? [] as $etape) {
+                    $choix[] = $etape->getOptions()->first();
+                }
+                $panier[] = ['offre' => $offre, 'choix' => $choix];
+            }
+            $portions = $this->prise->envoyer($commande, $panier, $commande->ouverteLe->modify('+2 minutes'));
+            $index = 0;
+            $terminee = true;
+            foreach ($ventes as [, $statuts]) {
                 foreach ($statuts as $i => $statut) {
-                    $option = $offre->menu?->getEtapes()->get($i)?->getOptions()->first();
-                    $portion = new PortionCuisine($ligne, $option);
-                    $portion->envoyeeLe = $commande->ouverteLe->modify('+2 minutes');
-                    $portion->statut = $statut;
-                    $manager->persist($portion);
+                    $portion = $portions[$index++];
                     $debut = $portion->envoyeeLe->modify('+'.(3 + 12 * $i).' minutes');
                     if ($statut !== 'EN_ATTENTE') {
-                        $portion->commenceeLe = $debut;
+                        $this->cuisine->passer($portion, 'EN_PREPARATION', $serveur, $debut);
                     }
                     if (in_array($statut, ['PRET', 'SERVI'], true)) {
-                        $portion->preteLe = $debut->modify('+8 minutes');
+                        $this->cuisine->passer($portion, 'PRET', $serveur, $debut->modify('+8 minutes'));
                     }
                     if ($statut === 'SERVI') {
-                        $this->servicePasse($manager, $portion, $serveur);
+                        $this->cuisine->passer($portion, 'SERVI', $serveur, $debut->modify('+10 minutes'));
                     } else {
                         $terminee = false;
                     }
@@ -70,25 +74,6 @@ final class SalleFixtures extends Fixture implements DependentFixtureInterface
         $manager->flush();
         $this->comptage($manager);
         $manager->flush();
-    }
-
-    private function servicePasse(ObjectManager $manager, PortionCuisine $portion, Utilisateur $serveur): void
-    {
-        $portion->servieLe = $portion->preteLe->modify('+2 minutes');
-        $cout = '0';
-        foreach ($portion->plat->besoins() as ['ingredient' => $ingredient, 'quantite' => $quantite]) {
-            $sortie = new MouvementStock();
-            $sortie->type = 'SERVICE';
-            $sortie->portion = $portion;
-            $sortie->ingredient = $ingredient;
-            $sortie->auteur = $serveur;
-            $sortie->date = $portion->servieLe;
-            $sortie->quantite = bcsub('0', $quantite, 6);
-            $sortie->coutUnitaireHt = $ingredient->cump;
-            $manager->persist($sortie);
-            $cout = bcadd($cout, bcmul($quantite, $ingredient->cump, 12), 12);
-        }
-        $portion->coutMatiereHt = bcadd($cout, '0', 6);
     }
 
     private function comptage(ObjectManager $manager): void

@@ -17,8 +17,7 @@ final readonly class EditionCatalogue
     public function verrouillerRecettes(): void
     {
         // Deux éditions A → B et B → A ne doivent pas valider chacune un graphe périmé.
-        $this->em->createQuery('SELECT r.id FROM App\Entity\Recette r ORDER BY r.id')
-            ->setLockMode(LockMode::PESSIMISTIC_WRITE)->getScalarResult();
+        $this->em->getRepository(Recette::class)->verrouillerGraphe(LockMode::PESSIMISTIC_WRITE);
     }
 
     public function compositionEnService(Recette $recette): bool

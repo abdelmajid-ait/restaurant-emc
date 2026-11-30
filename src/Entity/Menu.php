@@ -50,6 +50,25 @@ class Menu
         return count($positions) === count(array_unique($positions));
     }
 
+    /** @param list<OptionMenu> $choix @return list<OptionMenu> */
+    public function ordonnerChoix(array $choix): array
+    {
+        $parPosition = [];
+        foreach ($choix as $option) {
+            $etape = $option->etape;
+            if (!$this->etapes->contains($etape) || !$etape->getOptions()->contains($option) || isset($parPosition[$etape->position])) {
+                throw new \DomainException('Choisir exactement un plat autorisé par étape.');
+            }
+            $parPosition[$etape->position] = $option;
+        }
+        if ($parPosition === [] || count($parPosition) !== $this->etapes->count()) {
+            throw new \DomainException('Choisir exactement un plat autorisé par étape.');
+        }
+        ksort($parPosition, SORT_NUMERIC);
+
+        return array_values($parPosition);
+    }
+
     /** @return array<int, string> Montant HT par position ; le reliquat revient à la dernière étape. */
     public function repartirPrix(string $prix): array
     {

@@ -6,7 +6,7 @@ namespace App\Controller\Admin;
 
 use App\Admin\{EditionCatalogue, Rubrique};
 use App\Domain\ReceptionAchat;
-use App\Entity\{Achat, Ingredient, Menu, Recette, Utilisateur};
+use App\Entity\{Achat, Ingredient, Menu, MouvementStock, Recette, Utilisateur};
 use App\Form\CatalogueType;
 use Doctrine\DBAL\Exception\ConstraintViolationException;
 use Doctrine\DBAL\LockMode;
@@ -50,7 +50,7 @@ final class CatalogueController extends AbstractController
         };
         $stocks = [];
         if ($rubrique === Rubrique::Ingredients) {
-            $stocks = $this->em->getConnection()->fetchAllKeyValue('SELECT ingredient_id, SUM(quantite) FROM mouvement_stock GROUP BY ingredient_id');
+            $stocks = $this->em->getRepository(MouvementStock::class)->soldes();
         }
 
         return $this->render('admin/liste.html.twig', ['rubriques' => Rubrique::cases(), 'rubrique' => $rubrique, 'objets' => $objets, 'stocks' => $stocks]);

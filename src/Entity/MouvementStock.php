@@ -44,6 +44,19 @@ class MouvementStock
     #[ORM\Column(length: 20, nullable: true), Assert\Choice(['CASSE', 'PEREMPTION', 'ERREUR_CUISINE'])]
     public ?string $motif = null;
 
+    public static function auCump(string $type, Ingredient $ingredient, string $quantite, Utilisateur $auteur, \DateTimeImmutable $date): self
+    {
+        $mouvement = new self();
+        $mouvement->type = $type;
+        $mouvement->ingredient = $ingredient;
+        $mouvement->quantite = $quantite;
+        $mouvement->coutUnitaireHt = $ingredient->cump;
+        $mouvement->auteur = $auteur;
+        $mouvement->date = $date;
+
+        return $mouvement;
+    }
+
     #[Assert\IsTrue(message: 'Origine, signe ou motif incompatible avec le type de mouvement.')]
     public function isOrigineValide(): bool
     {

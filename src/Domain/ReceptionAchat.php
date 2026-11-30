@@ -9,11 +9,11 @@ use App\Entity\MouvementStock;
 use App\Entity\Utilisateur;
 use App\Repository\MouvementStockRepository;
 use Doctrine\DBAL\LockMode;
-use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\{EntityManagerInterface, Query};
 
 final readonly class ReceptionAchat
 {
-    public function __construct(private EntityManagerInterface $em, private MouvementStockRepository $journal)
+    public function __construct(private EntityManagerInterface $em, private MouvementStockRepository $journal, private StockIngredients $stockIngredients)
     {
     }
 
@@ -24,6 +24,8 @@ final readonly class ReceptionAchat
             if ($achat->etat === 'VALIDE') {
                 return;
             }
+            $this->em->createQuery('SELECT a, l, p FROM '.Achat::class.' a LEFT JOIN a.lignes l LEFT JOIN l.produit p WHERE a = :achat')
+                ->setParameter('achat', $achat)->setHint(Query::HINT_REFRESH, true)->getResult();
             if ($achat->getLignes()->isEmpty()) {
                 throw new \DomainException('La réception doit contenir au moins un produit.');
             }
@@ -32,11 +34,10 @@ final readonly class ReceptionAchat
             foreach ($achat->getLignes() as $ligne) {
                 $groupes[$ligne->produit->ingredient->getId()][] = $ligne;
             }
-            ksort($groupes, SORT_NUMERIC);
+            $this->stockIngredients->verrouiller(array_map(static fn (array $lignes) => $lignes[0]->produit->ingredient, $groupes));
             foreach ($groupes as $lignes) {
                 $ingredient = $lignes[0]->produit->ingredient;
-                $this->em->refresh($ingredient, LockMode::PESSIMISTIC_WRITE);
-                $stock = $this->journal->solde($ingredient, true);
+                $stock = $this->journal->solde($ingredient);
                 $valeur = bcmul($stock, $ingredient->cump, 12);
                 foreach ($lignes as $ligne) {
                     $quantite = bcmul($ligne->quantiteLivree, $ligne->produit->contenu, 6);
