@@ -2,7 +2,27 @@
 
 **PFE Challenge EMC · Sujet 2.** Application pour un restaurant de 60 couverts : publier une carte saisonnière, prendre en salle une commande de plats ou de menus au choix, suivre chaque portion en cuisine et connaître son coût matière une fois servie.
 
-**Niveau 4 — S’ouvrir au monde.** La [carte du jour](http://127.0.0.1:8000/carte) affiche les allergènes des plats et de chaque choix de menu. Le gérant peut rechercher un produit acheté sur Open Food Facts par son code-barres et vérifier les mentions sur l’étiquette. En service, la salle, la cuisine et le tableau de bord continuent d’utiliser les mêmes données de commande et de stock.
+## Lancement rapide
+
+Depuis le répertoire contenant `docker-compose.yml`, avec Docker et Compose v2 :
+
+```sh
+docker compose up --build -d --wait
+```
+
+Ouvrir la [carte publique](http://127.0.0.1:8080/carte) ou la [connexion](http://127.0.0.1:8080/connexion). Les comptes `serveur`, `cuisine` et `gerant` partagent un mot de passe de démonstration généré pour cette installation : `docker compose exec app cat /run/restaurant/demo-password`.
+
+Le [guide d’installation](INSTALL.md) détaille les prérequis, les tests, la persistance, la remise à zéro et le dépannage.
+
+## Niveaux atteints
+
+| Niveau | Livraison |
+|---|---|
+| 1 · Modéliser | Modèle Doctrine, migrations MySQL, catalogue et achats administrables, données de démonstration. |
+| 2 · Faire respecter les règles | Recettes et bases, conversions d’unités, réservation à l’envoi, consommation au service, CUMP, pertes et inventaires. |
+| 3 · En faire un produit | Espaces protégés pour la salle, la cuisine et le gérant ; commandes par table, suivi des portions et tableau de bord. |
+| 4 · S’ouvrir au monde | Recherche Open Food Facts par EAN, contrôle manuel traçable et allergènes par plat et par choix de menu. |
+| 5 · Livrer | Apache/PHP et MySQL sous Docker ; migrations automatiques, fixtures sur base vierge, tests sur une base distincte. |
 
 ## Architecture
 
@@ -11,24 +31,6 @@ Une application Symfony **7.4 LTS** (PHP **8.2+**) utilise **Twig** pour les vue
 - **Carte et cuisine :** une recette décrit un plat ou une préparation de base réutilisable. Un menu est vendu une fois ; ses plats choisis sont préparés et servis séparément.
 - **Stock et marge :** les portions en attente, en préparation et prêtes réservent leurs ingrédients. L’envoi contrôle tout le panier ; le service débite le stock comptable une seule fois et fige les coûts au CUMP du moment.
 - **Documentation :** [modèle de données et diagramme Mermaid](docs/MODELE.md) · [décisions métier datées](docs/DECISIONS.md).
-
-## Lancer en développement
-
-Prérequis : PHP 8.2+ avec `pdo_mysql`, `bcmath`, XML/DOM et `mbstring`, Composer 2, MySQL 8.0.16+ (contraintes `CHECK`) ou 8.4. Prévoir une base dédiée à la démonstration et un compte MySQL autorisé sur cette base.
-
-1. Sur un nouveau clone, copier `.env.example` vers `.env.local` (`Copy-Item .env.example .env.local` sous PowerShell, `cp .env.example .env.local` sous Linux/macOS).
-2. Dans `.env.local`, renseigner `APP_SECRET` avec une valeur générée par `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`. Adapter `DATABASE_URL` au compte local et à la version exacte de MySQL ; les caractères spéciaux du mot de passe doivent être encodés pour une URL. Choisir aussi `DEMO_PASSWORD` (12 caractères minimum). `.env.local` est ignoré par Git.
-3. Depuis la racine du dépôt, pour **une nouvelle base vide** :
-
-   ```sh
-   composer install
-   php bin/console doctrine:database:create --if-not-exists
-   php bin/console doctrine:migrations:migrate --no-interaction
-   php bin/console doctrine:fixtures:load --append --no-interaction
-   php -S 127.0.0.1:8000 -t public
-   ```
-
-   Ouvrir <http://127.0.0.1:8000/>. Les trois comptes utilisent le `DEMO_PASSWORD` choisi lors du chargement. Au démarrage suivant, seule la commande du serveur PHP est nécessaire.
 
 Le jeu initial contient **50 ingrédients et références**, quatre fournisseurs et leurs bons validés, cinq préparations, vingt plats, deux menus, treize tables (60 places), quatre commandes et un comptage physique. Dans **Réceptions d’achats**, consulter un bon validé ; dans **Menus composés**, ouvrir « Menu complet » pour voir ses trois étapes pondérées.
 
@@ -54,6 +56,8 @@ Un relevé externe n’est pas une validation. Si la fiche est introuvable, inco
 
 ## Utiliser les règles de stock en console
 
+Avec Docker, préfixer les commandes PHP ci-dessous par `docker compose exec app`.
+
 `php bin/console app:stock:disponibilite` affiche les ID des offres, leur disponibilité et les options autorisées par étape. Un menu est disponible si au moins une combinaison complète tient dans le stock disponible. Pour ajouter des portions à une commande ouverte puis en servir une :
 
 ```text
@@ -78,24 +82,8 @@ php bin/console app:inventaire valider <id-inventaire>
 
 Ouvrir l’inventaire **avant** de compter. La saisie accepte zéro, affiche les écarts et ne modifie pas le stock. Si un ingrédient a bougé, même sans changement de solde, la validation de l’ensemble est refusée. `app:inventaire recompter <id-inventaire>` reprend le théorique et efface les anciennes saisies pour un nouveau comptage. Une perte (`CASSE`, `PEREMPTION` ou `ERREUR_CUISINE`) ou une correction physique peut laisser des réservations à découvert : `app:stock:disponibilite` signale alors les portions concernées. Aucun stock négatif ni annulation automatique.
 
-## Vérifier l’installation
+## Limites de cette livraison
 
-```sh
-composer validate --strict
-composer check-platform-reqs
-php bin/console lint:container
-php bin/console lint:twig
-php bin/console doctrine:schema:validate
-```
-
-### Exécuter PHPUnit sur MySQL 8
-
-Renseigner `DATABASE_URL` dans `.env.test.local` (ou dans l’environnement du processus). Il s’agit de l’URL de base **sans** suffixe `_test` : Symfony ne lit pas `.env.local` en environnement `test` et Doctrine ajoute `_test` au nom de base. Le compte MySQL doit avoir accès à cette base de test. Depuis `restaurant-emc/` :
-
-```sh
-php bin/console doctrine:database:create --env=test --if-not-exists
-php bin/console doctrine:migrations:migrate --env=test --no-interaction
-php bin/phpunit
-```
-
-Les tests construisent leurs propres recettes, réceptions et commandes ; aucune fixture de démonstration ni mot de passe n’est nécessaire. Le test de concurrence ouvre deux connexions InnoDB distinctes pour vérifier la réservation du dernier stock et la double confirmation du service. Pour les seuls parcours HTTP, lancer `php bin/phpunit tests/Functional`. Les tests Open Food Facts utilisent `MockHttpClient` et ne nécessitent aucun accès réseau externe.
+- Le stock est commun au restaurant, sans traçabilité par lot. Les allergènes cumulent donc les références utilisables ; une donnée manquante reste signalée en salle.
+- La synchronisation Open Food Facts se déclenche par produit, à la demande du gérant. Les suggestions de réapprovisionnement sont des estimations et ne passent pas de commande fournisseur.
+- La livraison Docker sert une démonstration locale. Une mise en exploitation publique demande notamment des accès individuels, du HTTPS et une politique de sauvegarde/restauration.
