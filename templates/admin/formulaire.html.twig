@@ -3,6 +3,7 @@
 {% block contenu %}
     <p><a href="{{ path('admin_liste', {rubrique: rubrique.value}) }}">← {{ rubrique.titre }}</a></p>
     <h1>{{ lectureSeule ? 'Consulter' : (objet.id ? 'Modifier' : 'Créer') }} · {{ rubrique.titre }}</h1>
+    {% if rubrique.value == 'produits' and objet.id %}<p><a href="{{ path('admin_allergenes', {id: objet.id}) }}">Consulter et vérifier les allergènes de {{ objet.nom }}</a></p>{% endif %}
     {% if lectureSeule %}<p class="alerte">Réception validée : les quantités et les coûts sont inscrits dans le journal.</p>{% endif %}
     {% if compositionFigee %}<p class="alerte">Une portion en cours utilise cette recette. Sa composition et son rendement restent figés jusqu’à la fin du service.</p>{% endif %}
     <div class="carte edition">

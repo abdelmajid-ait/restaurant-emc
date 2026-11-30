@@ -44,7 +44,7 @@ enum Rubrique: string
     {
         return match ($this) {
             self::Ingredients => ['nom' => 'Ingrédient', 'stock' => 'En stock', 'uniteStock' => 'Unité', 'seuil' => 'Seuil', 'cump' => 'CUMP (MAD/unité)'],
-            self::Produits => ['nom' => 'Référence', 'ingredient' => 'Ingrédient', 'contenu' => 'Contenu du colis', 'ean' => 'EAN', 'utilisable' => 'En cuisine'],
+            self::Produits => ['nom' => 'Référence', 'ingredient' => 'Ingrédient', 'contenu' => 'Contenu du colis', 'ean' => 'EAN', 'utilisable' => 'En cuisine', 'etatAllergenes' => 'Allergènes'],
             self::Fournisseurs => ['nom' => 'Raison sociale', 'contact' => 'Contact'],
             self::Achats => ['reference' => 'Bon de livraison', 'dateReception' => 'Réception', 'fournisseur' => 'Fournisseur', 'etat' => 'État'],
             self::Bases, self::Plats => ['nom' => 'Recette', 'categorie' => 'Catégorie', 'rendement' => 'Rendement', 'unite' => 'Unité'],

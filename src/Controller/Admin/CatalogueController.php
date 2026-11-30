@@ -6,7 +6,7 @@ namespace App\Controller\Admin;
 
 use App\Admin\{EditionCatalogue, Rubrique};
 use App\Domain\ReceptionAchat;
-use App\Entity\{Achat, Ingredient, Menu, MouvementStock, Recette, Utilisateur};
+use App\Entity\{Achat, Ingredient, Menu, MouvementStock, ProduitAchete, Recette, Utilisateur};
 use App\Form\CatalogueType;
 use Doctrine\DBAL\Exception\ConstraintViolationException;
 use Doctrine\DBAL\LockMode;
@@ -97,6 +97,7 @@ final class CatalogueController extends AbstractController
             'reference_figee' => $this->edition->referenceUtilisee($objet), 'composition_figee' => $compositionFigee,
             'role_fige' => $objet === $this->getUser(),
         ]);
+        $eanAvantEdition = $objet instanceof ProduitAchete ? $objet->ean : null;
         $form->handleRequest($request);
         if (!$lectureSeule && $form->isSubmitted() && $form->isValid()) {
             if ($objet instanceof Utilisateur) {
@@ -107,6 +108,10 @@ final class CatalogueController extends AbstractController
             }
             if ($objet instanceof Menu) {
                 $this->edition->preparerPositions($objet);
+            }
+            if ($objet instanceof ProduitAchete && $id !== null && $objet->ean !== $eanAvantEdition) {
+                $objet->etatAllergenes = 'A_VERIFIER';
+                ++$objet->revisionAllergenes;
             }
             $this->em->persist($objet);
             $this->em->flush();

@@ -13,6 +13,7 @@
                 {% elseif champ in ['dateReception', 'debut', 'fin'] %}{{ objet.(champ) ? objet.(champ)|date('d/m/Y') : '—' }}
                 {% elseif champ == 'etapes' %}{{ objet.etapes|length }}
                 {% elseif champ == 'utilisable' %}{{ objet.utilisable ? 'Oui' : 'Non' }}
+                {% elseif champ == 'etatAllergenes' %}<a href="{{ path('admin_allergenes', {id: objet.id}) }}">{{ objet.etatAllergenes == 'VERIFIE' ? 'Vérifiés' : (objet.etatAllergenes == 'CONFLIT' ? 'Conflit à vérifier' : 'Information à confirmer') }}</a>
                 {% else %}{{ objet.(champ) ?? '—' }}{% endif %}
             </td>{% endfor %}
             <td><a href="{{ path('admin_editer', {rubrique: rubrique.value, id: objet.id}) }}">{{ rubrique.value == 'receptions' and objet.etat == 'VALIDE' ? 'Consulter' : 'Modifier' }}</a></td>

@@ -1,0 +1,36 @@
+{% extends 'admin/layout.html.twig' %}
+{% block contenu %}
+    <a href="{{ path('admin_editer', {rubrique: 'produits', id: produit.id}) }}">← Fiche du produit acheté</a>
+    <h1>Allergènes · {{ produit.nom }}</h1>
+    <section class="carte" id="mentions-produit">
+        <h2>Mentions retenues pour la carte</h2>
+        {% if produit.etatAllergenes == 'VERIFIE' %}<p>Information vérifiée.</p>
+        {% else %}<p class="alerte">Information à confirmer.{% if produit.etatAllergenes == 'CONFLIT' %} Conflit avec le contrôle manuel.{% endif %}</p>{% endif %}
+        <ul>{% for ligne in mentions %}<li>{{ ligne.mention == 'CONTIENT' ? 'Contient' : 'Traces possibles' }} : {{ ligne.allergene.nom }}</li>
+            {% else %}<li>Aucune mention enregistrée.</li>{% endfor %}</ul>
+    </section>
+    <section class="carte" id="releve-off">
+        <h2>Open Food Facts</h2>
+        {% if produit.ean %}<p>EAN {{ produit.ean }} · <a href="https://world.openfoodfacts.org/product/{{ produit.ean }}">Consulter la fiche Open Food Facts</a></p>
+        {% else %}<p>Aucun code-barres. Renseignez l’EAN sur la fiche du produit pour le rechercher.</p>{% endif %}
+        {% if produit.releveOff %}
+            <p>Relevé du {{ produit.synchroniseLe|date('d/m/Y à H:i') }} · EAN {{ produit.releveOff.ean ?? 'non renseigné' }} : <strong>{{ produit.releveOff.etat }}</strong>.</p>
+            {% for code, mention in produit.releveOff.mentions %}{{ mention == 'CONTIENT' ? 'Contient' : 'Traces possibles' }} : {{ code }}{% if not loop.last %} · {% endif %}{% endfor %}
+            {% if produit.releveOff.inconnus %}<p>Tags à interpréter sur l’étiquette : {{ produit.releveOff.inconnus|join(', ') }}.</p>{% endif %}
+        {% endif %}
+        <form method="post" action="{{ path('admin_allergenes_sync', {id: produit.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('off-' ~ produit.id) }}"><input type="hidden" name="revision" value="{{ produit.revisionAllergenes }}">
+            <button {% if not produit.ean %}disabled{% endif %}>Synchroniser depuis Open Food Facts</button>
+        </form>
+        <p>Données : <a href="https://world.openfoodfacts.org/">Open Food Facts</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>).</p>
+    </section>
+    <section class="carte edition" id="controle-manuel">
+        <h2>Vérification manuelle</h2>
+        {% if produit.verifieLe %}<p>Dernier contrôle : {{ produit.sourceAllergenes }}, le {{ produit.verifieLe|date('d/m/Y à H:i') }} par {{ produit.validateur }}.</p>
+            <ul>{% for ligne in mentions|filter(l => l.mentionVerifiee) %}<li>{{ ligne.mentionVerifiee == 'CONTIENT' ? 'Contient' : 'Traces possibles' }} : {{ ligne.allergene.nom }}</li>
+                {% else %}<li>Aucune mention relevée lors du contrôle.</li>{% endfor %}</ul>
+        {% endif %}
+        <p>Relisez l’étiquette ou la fiche fournisseur. Les valeurs proposées reprennent les mentions actuellement affichées ; la validation les remplace par votre contrôle.</p>
+        {{ form_start(form) }}{{ form_widget(form) }}<button>Valider la vérification</button>{{ form_end(form) }}
+    </section>
+{% endblock %}
