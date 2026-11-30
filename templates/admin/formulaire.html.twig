@@ -1,0 +1,22 @@
+{% extends 'admin/layout.html.twig' %}
+{% form_theme form 'admin/collection.html.twig' %}
+{% block contenu %}
+    <p><a href="{{ path('admin_liste', {rubrique: rubrique.value}) }}">← {{ rubrique.titre }}</a></p>
+    <h1>{{ lectureSeule ? 'Consulter' : (objet.id ? 'Modifier' : 'Créer') }} · {{ rubrique.titre }}</h1>
+    {% if lectureSeule %}<p class="alerte">Réception validée : les quantités et les coûts sont inscrits dans le journal.</p>{% endif %}
+    {% if compositionFigee %}<p class="alerte">Une portion en cours utilise cette recette. Sa composition et son rendement restent figés jusqu’à la fin du service.</p>{% endif %}
+    <div class="carte edition">
+        {{ form_start(form) }}{{ form_errors(form) }}
+        {% for champ in form %}{{ form_row(champ) }}{% endfor %}
+        {% if not lectureSeule %}<button type="submit">Enregistrer{{ rubrique.value == 'receptions' ? ' le brouillon' : '' }}</button>{% endif %}
+        {{ form_end(form) }}
+    </div>
+    {% if rubrique.value == 'receptions' and objet.id and not lectureSeule %}
+        <section class="carte"><h2>Valider la réception enregistrée</h2>
+            <p>Cette action alimente le stock et clôt le bon. Enregistrez d’abord toute modification du brouillon.</p>
+            <form action="{{ path('admin_valider_reception', {id: objet.id}) }}" method="post">
+                <input type="hidden" name="_token" value="{{ csrf_token('reception-' ~ objet.id) }}"><button>Valider et entrer en stock</button>
+            </form>
+        </section>
+    {% endif %}
+{% endblock %}

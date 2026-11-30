@@ -1,0 +1,22 @@
+{% extends 'admin/layout.html.twig' %}
+{% block contenu %}
+    <p class="surtitre">Catalogue et exploitation</p>
+    <div class="entete"><h1>{{ rubrique.titre }}</h1><a class="action" href="{{ path('admin_creer', {rubrique: rubrique.value}) }}">Créer une fiche</a></div>
+    <section class="carte">
+        <label for="filtre">Filtrer les {{ objets|length }} fiches</label><input type="search" id="filtre" placeholder="Rechercher dans la liste…">
+        <div class="tableau"><table><thead><tr>
+            {% for titre in rubrique.colonnes %}<th scope="col">{{ titre }}</th>{% endfor %}<th scope="col">Action</th>
+        </tr></thead><tbody>
+        {% for objet in objets %}<tr data-fiche>
+            {% for champ, titre in rubrique.colonnes %}<td>
+                {% if champ == 'stock' %}{{ stocks[objet.id] ?? '0' }}
+                {% elseif champ in ['dateReception', 'debut', 'fin'] %}{{ objet.(champ) ? objet.(champ)|date('d/m/Y') : '—' }}
+                {% elseif champ == 'etapes' %}{{ objet.etapes|length }}
+                {% elseif champ == 'utilisable' %}{{ objet.utilisable ? 'Oui' : 'Non' }}
+                {% else %}{{ objet.(champ) ?? '—' }}{% endif %}
+            </td>{% endfor %}
+            <td><a href="{{ path('admin_editer', {rubrique: rubrique.value, id: objet.id}) }}">{{ rubrique.value == 'receptions' and objet.etat == 'VALIDE' ? 'Consulter' : 'Modifier' }}</a></td>
+        </tr>{% else %}<tr><td colspan="{{ rubrique.colonnes|length + 1 }}">Aucune fiche pour le moment.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+{% endblock %}

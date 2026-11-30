@@ -1,0 +1,40 @@
+:root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #24372e; background: #f5f5ef; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #12614b; }
+.barre, .entete { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.barre { background: #183d32; color: white; padding: .85rem 4vw; }
+.marque { color: white; text-decoration: none; font: bold 1.5rem Georgia, serif; margin-right: auto; }
+.disposition { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 88vh; }
+nav { background: #e8eee7; padding: 1.5rem 1rem; }
+nav a { display: block; border-radius: .35rem; padding: .5rem .75rem; text-decoration: none; }
+nav a:hover, nav [aria-current] { background: #c9ddd0; color: #142c23; }
+main { padding: 1.8rem clamp(1rem, 3vw, 3rem); }
+h1, h2 { line-height: 1.2; font-family: Georgia, serif; }
+h1 { margin: .4rem 0 1.2rem; }
+.surtitre { text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; color: #516456; }
+.carte { padding: 1.4rem; background: white; border: 1px solid #ced9d0; border-radius: .65rem; margin-bottom: 1.2rem; }
+.acces { max-width: 30rem; margin: 8vh auto; }
+.indicateurs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.indicateurs strong { display: block; font-size: 1.8rem; }
+.tableau { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .65rem; border-bottom: 1px solid #e1e7df; }
+th { background: #f2f5f0; }
+label, legend { display: block; font-weight: 600; margin-top: .65rem; }
+input, select { font: inherit; color: inherit; background: white; padding: .45rem; border: 1px solid #8c9d90; border-radius: .3rem; width: min(100%, 32rem); }
+input[type="checkbox"] { width: auto; }
+input[type="search"] { margin-bottom: 1rem; }
+button, .action { display: inline-block; border: none; background: #17624a; color: white; padding: .55rem .9rem; border-radius: .3rem; text-decoration: none; font: inherit; cursor: pointer; }
+.secondaire { background: #e5eee8; color: #214831; }
+.edition button, .acces button { margin-top: .8rem; }
+fieldset { border: 0; margin: .8rem 0; padding: 0; min-width: 0; }
+.sous-fiche { border-left: 3px solid #8db69a; padding: .7rem 1rem; margin: .65rem 0; background: #f3f6f1; }
+.alerte { background: #e1efdb; padding: .7rem 1rem; border-radius: .3rem; }
+.erreur, .edition ul { color: #8c241a; background: #fff0ec; }
+@media (max-width: 760px) {
+    .disposition { display: block; }
+    nav { display: flex; overflow-x: auto; white-space: nowrap; padding: .5rem; }
+    .indicateurs { grid-template-columns: 1fr; }
+    .entete { align-items: flex-start; flex-direction: column; margin-bottom: 1rem; }
+}

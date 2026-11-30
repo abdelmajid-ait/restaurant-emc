@@ -1,0 +1,18 @@
+{% block collection_widget %}
+    <div id="{{ id }}" class="collection" data-collection>
+        <div data-entrees>
+            {% for enfant in form %}
+                <div class="sous-fiche" data-indice="{{ enfant.vars.name }}">
+                    {{ form_widget(enfant) }}{{ form_errors(enfant) }}
+                    {% if not disabled %}<button type="button" class="secondaire" data-retirer>Retirer cette ligne</button>{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        {% if not disabled %}
+            <template data-modele><div class="sous-fiche" data-indice="__name__">
+                {{ form_widget(prototype) }}<button type="button" class="secondaire" data-retirer>Retirer cette ligne</button>
+            </div></template>
+            <button type="button" class="secondaire" data-ajouter>Ajouter une ligne</button>
+        {% endif %}
+    </div>
+{% endblock %}

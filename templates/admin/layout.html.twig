@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ rubrique is defined ? rubrique.titre : 'Administration' }} · Restaurant EMC{% endblock %}
+{% block body %}
+<div class="disposition">
+    <nav aria-label="Administration">
+        <a href="{{ path('admin_accueil') }}">Vue d’ensemble</a>
+        {% for section in rubriques %}
+            <a href="{{ path('admin_liste', {rubrique: section.value}) }}" {% if rubrique is defined and rubrique == section %}aria-current="page"{% endif %}>{{ section.titre }}</a>
+        {% endfor %}
+    </nav>
+    <main>
+        {% for type, messages in app.flashes %}{% for message in messages %}<p class="alerte {{ type }}" role="status">{{ message }}</p>{% endfor %}{% endfor %}
+        {% block contenu %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

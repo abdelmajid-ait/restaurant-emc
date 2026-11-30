@@ -1,0 +1,6 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<main class="carte acces"><p class="surtitre">Espace équipe</p><h1>Bienvenue, {{ app.user.userIdentifier }}</h1>
+    <p>Votre compte {{ is_granted('ROLE_CUISINE') ? 'cuisine' : 'serveur' }} est connecté. Le catalogue de gestion est réservé au gérant.</p>
+</main>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'admin/layout.html.twig' %}
+{% block contenu %}
+    <p class="surtitre">Gestion du restaurant</p><h1>Vue d’ensemble</h1>
+    <div class="indicateurs">
+        {% for titre, valeur in {'Ingrédients': ingredients, 'Plats à cuisiner': plats, 'Réceptions à valider': brouillons} %}
+            <div class="carte"><strong>{{ valeur }}</strong>{{ titre }}</div>
+        {% endfor %}
+    </div>
+    <section class="carte"><h2>Réceptionner une livraison</h2>
+        <p>Saisissez les produits et le montant HT du bon fournisseur. Le stock est alimenté à la validation de la réception.</p>
+        <a class="action" href="{{ path('admin_creer', {rubrique: 'receptions'}) }}">Nouvelle réception</a>
+    </section>
+{% endblock %}
