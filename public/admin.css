@@ -5,6 +5,12 @@ a { color: #12614b; }
 .barre, .entete { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .barre { background: #183d32; color: white; padding: .85rem 4vw; }
 .marque { color: white; text-decoration: none; font: bold 1.5rem Georgia, serif; margin-right: auto; }
+.barre { flex-wrap: wrap; }
+.espaces { display: flex; flex-wrap: wrap; gap: .25rem; background: transparent; padding: 0; }
+.espaces a { color: white; text-decoration: underline; text-underline-offset: .2em; }
+.espace-service { max-width: 94rem; margin: auto; }
+.grille-service { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1rem; align-items: start; }
+.grille-service .carte { margin: 0; }
 .disposition { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 88vh; }
 nav { background: #e8eee7; padding: 1.5rem 1rem; }
 nav a { display: block; border-radius: .35rem; padding: .5rem .75rem; text-decoration: none; }

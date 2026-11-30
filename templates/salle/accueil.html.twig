@@ -1,0 +1,16 @@
+{% extends 'service.html.twig' %}
+{% block title %}Salle · Restaurant EMC{% endblock %}
+{% block contenu %}
+    <p class="surtitre">Prise de commande</p><h1>Plan de salle</h1>
+    <div class="grille-service">
+        {% for table in tables %}
+            <section class="carte" id="table-{{ table.id }}">
+                <h2>Table {{ table.numero }}</h2><p>{{ table.capacite }} places</p>
+                {% for commande in ouvertes[table.id] ?? [] %}
+                    <p><strong>Commande n° {{ commande.id }}</strong> · {{ commande.couverts }} couvert(s)<br>
+                        {{ commande.serveur.identifiant }} · ouverte à {{ commande.ouverteLe|date('H:i') }}</p>
+                {% else %}<p>Table libre</p>{% endfor %}
+            </section>
+        {% else %}<p>Aucune table configurée.</p>{% endfor %}
+    </div>
+{% endblock %}

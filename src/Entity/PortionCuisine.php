@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Domain\Decimal;
+use App\Repository\PortionCuisineRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
-#[ORM\Entity, ORM\Index(fields: ['statut'])]
+#[ORM\Entity(repositoryClass: PortionCuisineRepository::class), ORM\Index(fields: ['statut'])]
 class PortionCuisine
 {
     use Identifie;

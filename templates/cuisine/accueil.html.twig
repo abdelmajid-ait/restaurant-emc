@@ -1,0 +1,23 @@
+{% extends 'service.html.twig' %}
+{% block title %}Cuisine · Restaurant EMC{% endblock %}
+{% block contenu %}
+    <p class="surtitre">Suivi des portions</p>
+    <div class="entete"><h1>Écran cuisine</h1><a class="action secondaire" href="{{ path('cuisine_accueil') }}">Actualiser la file</a></div>
+    <p>Dans chaque statut, la table dont le bon est le plus ancien apparaît en premier.</p>
+    <div class="grille-service">
+    {% for statut, titre in {'EN_ATTENTE': 'En attente', 'EN_PREPARATION': 'En préparation', 'PRET': 'Prêtes', 'SERVI': 'Servies aujourd’hui'} %}
+        <section class="carte" id="statut-{{ statut }}"><h2>{{ titre }}</h2>
+        {% for numero, portions in file[statut] ?? [] %}
+            <h3>Table {{ numero }}</h3>
+            {% for portion in portions %}
+                <article class="sous-fiche" id="portion-{{ portion.id }}">
+                    <strong>{{ portion.libellePlat }}</strong><br>
+                    {% if portion.optionMenu %}{{ portion.ligne.libelleVendu }} · {{ portion.optionMenu.etape.nom }}{% else %}À la carte{% endif %}<br>
+                    Bon n° {{ portion.ligne.commande.id }} · envoyé le <time datetime="{{ portion.envoyeeLe|date('c') }}">{{ portion.envoyeeLe|date('d/m H:i') }}</time>
+                </article>
+            {% endfor %}
+        {% else %}<p>Aucune portion.</p>{% endfor %}
+        </section>
+    {% endfor %}
+    </div>
+{% endblock %}

@@ -9,7 +9,7 @@
         {% endfor %}
     </nav>
     <main>
-        {% for type, messages in app.flashes %}{% for message in messages %}<p class="alerte {{ type }}" role="status">{{ message }}</p>{% endfor %}{% endfor %}
+        {% include '_messages.html.twig' %}
         {% block contenu %}{% endblock %}
     </main>
 </div>

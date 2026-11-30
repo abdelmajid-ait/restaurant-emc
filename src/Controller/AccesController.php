@@ -21,7 +21,14 @@ final class AccesController extends AbstractController
             return $this->redirectToRoute('admin_accueil');
         }
 
-        return $this->render('acces/compte.html.twig');
+        if ($this->isGranted('ROLE_SERVEUR')) {
+            return $this->redirectToRoute('salle_accueil');
+        }
+        if ($this->isGranted('ROLE_CUISINE')) {
+            return $this->redirectToRoute('cuisine_accueil');
+        }
+
+        throw $this->createAccessDeniedException();
     }
 
     #[Route('/connexion', name: 'connexion', methods: ['GET', 'POST'])]
