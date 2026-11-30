@@ -39,6 +39,7 @@ security:
     # Note: Only the *first* matching rule is applied
     access_control:
         - { path: ^/admin, roles: ROLE_GERANT }
+        - { path: ^/tableau-de-bord, roles: ROLE_GERANT }
         - { path: ^/salle, roles: ROLE_SERVEUR }
         - { path: ^/cuisine, roles: ROLE_CUISINE }
 

@@ -17,6 +17,12 @@ final readonly class DisponibiliteStock
     /** @return array<int, string> Disponible par ingrédient ; une valeur négative signale des portions à arbitrer. */
     public function disponibles(): array
     {
+        return $this->situation()['disponible'];
+    }
+
+    /** @return array{theorique: array<int, string>, disponible: array<int, string>} Même instant pour les deux colonnes. */
+    public function situation(): array
+    {
         // Une même lecture InnoDB : un service concurrent ne peut pas disparaître des réservations
         // après la lecture du journal mais avant celle des portions.
         $groupes = $this->em->getConnection()->fetchAllAssociative(<<<'SQL'
@@ -24,18 +30,19 @@ final readonly class DisponibiliteStock
             UNION ALL
             SELECT NULL, plat_id, COUNT(*) FROM portion_cuisine WHERE statut IN (?) GROUP BY plat_id
             SQL, [PortionCuisine::EN_COURS], [ArrayParameterType::STRING]);
-        $soldes = [];
+        $theorique = $soldes = [];
         foreach ($groupes as $groupe) {
             if ($groupe['plat_id'] === null) {
                 $id = $groupe['ingredient_id'];
-                $soldes[$id] = bcadd($soldes[$id] ?? '0', (string) $groupe['quantite'], 6);
+                $theorique[$id] = (string) $groupe['quantite'];
+                $soldes[$id] = bcadd($soldes[$id] ?? '0', $theorique[$id], 6);
             } else {
                 $plat = $this->em->find(Recette::class, $groupe['plat_id']);
                 $this->deduire($soldes, $this->calcul->recette($plat), (string) $groupe['quantite']);
             }
         }
 
-        return $soldes;
+        return ['theorique' => $theorique, 'disponible' => $soldes];
     }
 
     public function platDisponible(Recette $plat, ?array $disponibles = null): bool

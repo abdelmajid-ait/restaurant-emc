@@ -2,7 +2,7 @@
 
 **PFE Challenge EMC · Sujet 2.** Application pour un restaurant de 60 couverts : publier une carte saisonnière, prendre en salle une commande de plats ou de menus au choix, suivre chaque portion en cuisine et connaître son coût matière une fois servie.
 
-**Niveau 2 — Faire respecter les règles.** Le back-office gère le catalogue et les achats. Les services métier et les commandes console contrôlent la disponibilité des plats et menus, la consommation au service, les pertes et les inventaires physiques. Une réception reste modifiable en brouillon ; sa validation alimente le stock et recalcule le CUMP (coût unitaire moyen pondéré).
+**Niveau 3 — En faire un produit.** Le serveur compose les commandes par table, la cuisine suit les portions et le gérant consulte les marges et les besoins de stock. Ces écrans et les commandes console utilisent les mêmes services transactionnels. Le back-office gère le catalogue et les achats ; une réception validée alimente le stock et recalcule le CUMP (coût unitaire moyen pondéré).
 
 ## Architecture
 
@@ -28,9 +28,21 @@ Prérequis : PHP 8.2+ avec `pdo_mysql`, `bcmath`, XML/DOM et `mbstring`, Compose
    php -S 127.0.0.1:8000 -t public
    ```
 
-   Ouvrir <http://127.0.0.1:8000/admin> et se connecter avec **`gerant`**. Les deux autres comptes, **`serveur`** et **`cuisine`**, accèdent à leur page de compte ; seul le gérant accède au back-office. Les trois utilisent le `DEMO_PASSWORD` choisi lors du chargement. Au démarrage suivant, seule la commande du serveur PHP est nécessaire.
+   Ouvrir <http://127.0.0.1:8000/>. Les trois comptes utilisent le `DEMO_PASSWORD` choisi lors du chargement. Au démarrage suivant, seule la commande du serveur PHP est nécessaire.
 
 Le jeu initial contient **50 ingrédients et références**, quatre fournisseurs et leurs bons validés, cinq préparations, vingt plats, deux menus, treize tables (60 places), quatre commandes et un comptage physique. Dans **Réceptions d’achats**, consulter un bon validé ; dans **Menus composés**, ouvrir « Menu complet » pour voir ses trois étapes pondérées.
+
+## Parcours web
+
+| Compte | Écran | Parcours |
+|---|---|---|
+| `serveur` | `/salle` → `/salle/commandes/{id}` | Ouvrir une table libre dans la limite des places ou reprendre sa commande. Ajouter les plats ou les menus (un choix par étape), retirer un article, envoyer tout le panier. Actualiser le suivi puis clôturer pour libérer la table. |
+| `cuisine` | `/cuisine` | Traiter les bons par statut, puis par table, les plus anciens en premier. Commencer, marquer prête, confirmer le service. Les portions actives restent visibles d’un jour sur l’autre ; les portions servies aujourd’hui ont leur colonne. Les ingrédients en déficit sont signalés sur les portions concernées. |
+| `gerant` | `/admin` et `/tableau-de-bord` | Gérer le catalogue et les achats, accéder aux deux espaces opérationnels et consulter les marges et les deux classements (volumes et recettes HT) sur toutes les portions servies. |
+
+Le panier est un brouillon de la session pour une commande. La carte du jour tient compte des dates inclusives de chaque carte ; la disponibilité affichée tient compte des articles déjà au panier. À l’envoi, le stock est revérifié sous verrou : en cas de refus, le brouillon reste modifiable et aucune portion n’est créée. Chaque confirmation de service débite les ingrédients une seule fois.
+
+Le tableau de bord utilise les prix répartis et les coûts historiques des portions, y compris pour un menu partiellement servi. Une suggestion apparaît si le **disponible** est strictement inférieur au seuil : `quantité suggérée = seuil − disponible`. Elle exprime un besoin en unité de stock, pas une commande fournisseur.
 
 ## Utiliser les règles de stock en console
 
@@ -78,4 +90,4 @@ php bin/console doctrine:migrations:migrate --env=test --no-interaction
 php bin/phpunit
 ```
 
-Les tests construisent leurs propres recettes, réceptions et commandes ; aucune fixture de démonstration ni mot de passe n’est nécessaire. Le test de concurrence ouvre deux connexions InnoDB distinctes pour vérifier la réservation du dernier stock et la double confirmation du service. Les écrans salle/cuisine et le tableau de bord relèvent du niveau 3.
+Les tests construisent leurs propres recettes, réceptions et commandes ; aucune fixture de démonstration ni mot de passe n’est nécessaire. Le test de concurrence ouvre deux connexions InnoDB distinctes pour vérifier la réservation du dernier stock et la double confirmation du service. Pour les seuls parcours HTTP (rôles, salle, cuisine et tableau de bord), lancer `php bin/phpunit tests/Functional`.

@@ -14,7 +14,10 @@
         <nav class="espaces" aria-label="Espaces de travail">
             {% if is_granted('ROLE_SERVEUR') %}<a href="{{ path('salle_accueil') }}">Salle</a>{% endif %}
             {% if is_granted('ROLE_CUISINE') %}<a href="{{ path('cuisine_accueil') }}">Cuisine</a>{% endif %}
-            {% if is_granted('ROLE_GERANT') %}<a href="{{ path('admin_accueil') }}">Back-office</a>{% endif %}
+            {% if is_granted('ROLE_GERANT') %}
+                <a href="{{ path('admin_accueil') }}">Back-office</a>
+                <a href="{{ path('tableau_de_bord') }}">Tableau de bord</a>
+            {% endif %}
         </nav>
         <span>{{ app.user.userIdentifier }}</span>
         <form action="{{ path('deconnexion') }}" method="post">
