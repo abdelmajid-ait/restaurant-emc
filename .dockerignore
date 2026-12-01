@@ -1,7 +1,6 @@
 .git
-.env*
-!.env
-!.env.test
+**/.env*
+!.env.example
 **/*.decrypt.private.php
 auth.json
 vendor

@@ -84,7 +84,7 @@ Doctrine ajoute le suffixe `_test` en environnement `test`. PHPUnit crée les do
 
 ### Variante : développement sans Docker
 
-Avec PHP 8.2+, `pdo_mysql`, `bcmath`, DOM/XML, `mbstring`, Composer 2 et MySQL 8.0.16+ ou 8.4, copier `.env.example` vers `.env.local`. Renseigner `APP_SECRET` (générer avec `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`), `DEMO_PASSWORD` (12 caractères minimum) et `DATABASE_URL` pour une base dédiée. Encoder les caractères spéciaux des identifiants dans l’URL. Depuis la racine :
+Avec PHP 8.2+, `pdo_mysql`, `bcmath`, DOM/XML, `mbstring`, Composer 2 et MySQL 8.0.16+ ou 8.4, copier `.env.example` vers `.env` avant d’installer les dépendances. Dans `.env.local`, renseigner `APP_SECRET` (générer avec `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`), `DEMO_PASSWORD` (12 caractères minimum) et `DATABASE_URL` pour une base dédiée. Encoder les caractères spéciaux des identifiants dans l’URL. Depuis la racine :
 
 ```sh
 composer install
@@ -93,4 +93,4 @@ php bin/console app:demo:installer --env=dev --no-interaction
 php -S 127.0.0.1:8000 -t public
 ```
 
-Pour PHPUnit en natif, placer l’URL de base **sans suffixe** dans `.env.test.local`. Le compte MySQL doit avoir accès à la base suffixée `_test`. La créer avec `php bin/console doctrine:database:create --env=test --if-not-exists` si elle n’a pas déjà été créée par l’administrateur, appliquer `php bin/console doctrine:migrations:migrate --env=test --no-interaction`, puis lancer `php bin/phpunit`.
+Pour PHPUnit en natif, Symfony ignore `.env.local` : renseigner un `APP_SECRET` de test et `DATABASE_URL` **sans suffixe** dans `.env.test.local`. Le compte MySQL doit avoir accès à la base suffixée `_test`. La créer avec `php bin/console doctrine:database:create --env=test --if-not-exists` si elle n’a pas déjà été créée par l’administrateur, appliquer `php bin/console doctrine:migrations:migrate --env=test --no-interaction`, puis lancer `php bin/phpunit`.

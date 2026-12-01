@@ -15,6 +15,7 @@ COPY composer.json composer.lock symfony.lock ./
 RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-autoloader
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY . .
+COPY .env.example .env
 # Le répertoire 1777 de l'image Apache empêcherait www-data de suivre les liens .env créés par root.
 RUN COMPOSER_ALLOW_SUPERUSER=1 composer dump-autoload --optimize --no-scripts \
     && composer check-platform-reqs \
