@@ -84,6 +84,7 @@ final class CommandeSalleController extends AbstractController
     {
         $this->verifierJeton($request, 'panier-'.$commande->getId());
         $this->panier->retirer($commande, $cle);
+        $this->addFlash('succes', 'Cette ligne n’est plus dans le panier.');
 
         return $this->redirectToRoute('salle_commande', ['id' => $commande->getId()], 303);
     }

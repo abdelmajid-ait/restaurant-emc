@@ -1,9 +1,9 @@
 <div class="mentions-allergenes">
     {% set contient = bilan.libelles('CONTIENT') %}
     {% set traces = bilan.libelles('TRACE') %}
-    {% if contient %}<p>Contient : <strong>{{ contient|join(', ') }}</strong></p>{% endif %}
-    {% if traces %}<p>Traces possibles : <strong>{{ traces|join(', ') }}</strong></p>{% endif %}
-    {% if bilan.aConfirmer %}<p class="alerte">Information à confirmer.</p>
-    {% elseif contient or traces %}<p>Information vérifiée.</p>
-    {% else %}<p>Aucune mention relevée sur les sources vérifiées.</p>{% endif %}
+    {% if contient %}<p><span class="badge contient">Contient :</span> <strong>{{ contient|join(', ') }}</strong></p>{% endif %}
+    {% if traces %}<p><span class="badge traces">Traces possibles :</span> <strong>{{ traces|join(', ') }}</strong></p>{% endif %}
+    {% if bilan.aConfirmer %}<p><span class="badge a-confirmer">Information à confirmer.</span></p>
+    {% elseif contient or traces %}<p class="note">Information vérifiée.</p>
+    {% else %}<p class="note">Aucune mention relevée sur les sources vérifiées.</p>{% endif %}
 </div>

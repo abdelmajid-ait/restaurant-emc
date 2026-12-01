@@ -30,11 +30,14 @@ final class CuisineController extends AbstractController
         }
         try {
             $service->passer($portion, $statut, $this->getUser());
-            $this->addFlash('succes', 'Statut mis à jour : '.$portion->libellePlat.'.');
         } catch (\DomainException $e) {
             $this->addFlash('erreur', $e->getMessage());
+
+            return $this->redirectToRoute('cuisine_accueil', [], 303);
         }
 
-        return $this->redirectToRoute('cuisine_accueil', [], 303);
+        $this->addFlash('succes', sprintf('Table %d · %s — %s.', $portion->ligne->commande->tableSalle->numero, $portion->libellePlat, $portion->getLibelleStatut()));
+
+        return $this->redirectToRoute('cuisine_accueil', ['_fragment' => 'portion-'.$portion->getId()], 303);
     }
 }

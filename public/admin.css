@@ -1,51 +1,150 @@
-:root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #24372e; background: #f5f5ef; }
+:root {
+    color-scheme: light;
+    font: 100%/1.5 system-ui, sans-serif;
+    color: #233b32;
+    background: #f5f6f0;
+    --vert: #17563f;
+    --bord: #ccd7ce;
+    --secondaire: #526659;
+}
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; }
-a { color: #12614b; }
-.barre, .entete { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.barre { background: #183d32; color: white; padding: .85rem 4vw; }
-.marque { color: white; text-decoration: none; font: bold 1.5rem Georgia, serif; margin-right: auto; }
-.barre { flex-wrap: wrap; }
-.espaces { display: flex; flex-wrap: wrap; gap: .25rem; background: transparent; padding: 0; }
-.espaces a { color: white; text-decoration: underline; text-underline-offset: .2em; }
-.espace-service { max-width: 94rem; margin: auto; }
-.grille-service { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1rem; align-items: start; }
-.grille-service .carte { margin: 0; }
-.espace-service form button { margin-top: .45rem; }
-.espace-service input[type="number"] { max-width: 5rem; }
-.en-ligne { display: inline; }
-#suivi { margin-top: 1.5rem; }
-button:disabled { cursor: not-allowed; background: #d8ded8; color: #49554d; }
+a { color: var(--vert); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #956100; outline-offset: 3px; }
+.evitement { position: absolute; z-index: 5; top: .5rem; left: .5rem; padding: .7rem; background: white; }
+.evitement:not(:focus) { clip-path: inset(50%); }
+main { padding: clamp(1rem, 3vw, 2.5rem); overflow-wrap: anywhere; }
+h1, h2 { font-family: Georgia, serif; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 4vw, 3rem); margin: .25rem 0 .6rem; }
+h2 { margin: 1.6rem 0 .7rem; }
+h3, h4 { line-height: 1.3; }
+.surtitre { margin: .8rem 0 .25rem; color: var(--secondaire); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; }
+.intro { max-width: 75ch; margin: 0 0 1.4rem; }
+.note, .indicateurs small { color: var(--secondaire); font-size: .92rem; }
+
+/* Navigation commune et navigation locale du back-office. */
+.barre, .espaces, .session, .entete, .ligne-titre, .reperes, .raccourcis { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.barre { background: #183d32; color: white; padding: .65rem clamp(.85rem, 3vw, 3rem); }
+.marque { color: white; text-decoration: none; font: bold 1.45rem Georgia, serif; padding: .55rem 0; }
+.espaces { gap: .2rem; }
+nav a { display: inline-block; padding: .65rem .75rem; border-radius: .45rem; text-decoration: none; }
+.espaces a { color: white; }
+.espaces a:hover, .espaces [aria-current] { color: #153c2f; background: #e2efe3; }
+nav [aria-current] { font-weight: 700; text-decoration: underline; }
+.barre :focus-visible { outline-color: #ffd479; }
+.session { margin-inline-start: auto; font-size: .9rem; }
 .disposition { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 88vh; }
-nav { background: #e8eee7; padding: 1.5rem 1rem; }
-nav a { display: block; border-radius: .35rem; padding: .5rem .75rem; text-decoration: none; }
-nav a:hover, nav [aria-current] { background: #c9ddd0; color: #142c23; }
-main { padding: 1.8rem clamp(1rem, 3vw, 3rem); }
-h1, h2 { line-height: 1.2; font-family: Georgia, serif; }
-h1 { margin: .4rem 0 1.2rem; }
-.surtitre { text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; color: #516456; }
-.carte { padding: 1.4rem; background: white; border: 1px solid #ced9d0; border-radius: .65rem; margin-bottom: 1.2rem; }
-.acces { max-width: 30rem; margin: 8vh auto; }
-.indicateurs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
-.indicateurs strong { display: block; font-size: 1.8rem; }
-.tableau { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: .65rem; border-bottom: 1px solid #e1e7df; }
-th { background: #f2f5f0; }
+.disposition > nav { background: #e8eee7; padding: 1.2rem .8rem; }
+.disposition nav a { display: block; }
+.disposition nav a:hover, .disposition nav [aria-current] { background: #c9ddd0; }
+.raccourcis { gap: .35rem; margin: 1rem 0; }
+.raccourcis a { color: var(--vert); background: white; border: 1px solid var(--bord); font-weight: 600; }
+.raccourcis a:hover { border-color: var(--vert); text-decoration: underline; }
+.raccourcis-commande { position: sticky; z-index: 2; top: 0; background: #f5f6f0; padding: .35rem 0; }
+html:has(.raccourcis-commande) { scroll-padding-top: 4.5rem; }
+
+/* Fiches, contrôles tactiles et retours de formulaire. */
+.espace-service { max-width: 92rem; margin: auto; }
+.entete, .ligne-titre { justify-content: space-between; }
+.entete { margin-bottom: .65rem; }
+.grille-service, .file-cuisine, .indicateurs { display: grid; gap: 1rem; align-items: start; }
+.grille-service { grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
+.carte { min-width: 0; margin: 0 0 1rem; padding: clamp(1rem, 2vw, 1.45rem); background: white; border: 1px solid var(--bord); border-radius: .8rem; }
+.carte > :first-child, .ligne-titre > h2, .offre h3 { margin-top: 0; }
+.carte > :last-child, .ligne-titre > h2 { margin-bottom: 0; }
+.grille-service > .carte, .file-cuisine > .carte { margin: 0; }
+.acces { width: min(30rem, calc(100% - 2rem)); margin: 6vh auto; }
 label, legend { display: block; font-weight: 600; margin-top: .65rem; }
-input, select { font: inherit; color: inherit; background: white; padding: .45rem; border: 1px solid #8c9d90; border-radius: .3rem; width: min(100%, 32rem); }
-input[type="checkbox"] { width: auto; }
-input[type="search"] { margin-bottom: 1rem; }
-button, .action { display: inline-block; border: none; background: #17624a; color: white; padding: .55rem .9rem; border-radius: .3rem; text-decoration: none; font: inherit; cursor: pointer; }
-.secondaire { background: #e5eee8; color: #214831; }
+input, select { width: min(100%, 32rem); min-height: 44px; font: inherit; color: inherit; background: white; padding: .45rem .6rem; border: 1px solid #788f80; border-radius: .4rem; }
+input[type="checkbox"] { width: auto; min-height: auto; accent-color: var(--vert); }
+#filtre { margin-bottom: 1rem; }
+button, .action { display: inline-block; max-width: 100%; min-height: 44px; padding: .55rem .9rem; border: 1px solid transparent; border-radius: .45rem; background: var(--vert); color: white; text-decoration: none; font: inherit; font-weight: 600; cursor: pointer; }
+button:enabled:hover, .action:hover { background: #103e2d; color: white; }
+.secondaire { background: #eaf1eb; color: #204c37; border-color: #b8cbbc; }
+button:disabled { cursor: not-allowed; background: #e3e7e2; color: #4d5b51; }
 .edition button, .acces button { margin-top: .8rem; }
-fieldset { border: 0; margin: .8rem 0; padding: 0; min-width: 0; }
+fieldset { min-width: 0; margin: .8rem 0; padding: 0; border: 0; }
+.alerte { padding: .8rem 1rem; border-inline-start: .3rem solid; border-radius: .35rem; background: #edf1f2; color: #35515d; }
+.alerte.succes { color: #225735; background: #e5f2e5; }
+.alerte.erreur, .negatif, .edition ul { color: #8b2d23; }
+.alerte.erreur, .edition ul { background: #fff0eb; }
+.alerte a { color: inherit; font-weight: 700; }
 .sous-fiche { border-left: 3px solid #8db69a; padding: .7rem 1rem; margin: .65rem 0; background: #f3f6f1; }
-.alerte { background: #e1efdb; padding: .7rem 1rem; border-radius: .3rem; }
-.erreur, .edition ul { color: #8c241a; background: #fff0ec; }
-@media (max-width: 760px) {
+
+/* Les libellés restent explicites, y compris sans leurs couleurs. */
+.badge { display: inline-block; padding: .18rem .6rem; border-radius: 1rem; font: 650 .86rem/1.45 system-ui, sans-serif; color: var(--ton, #385245); background: var(--teinte, #eaf0ea); }
+.disponible, .etat-pret { --ton: #20562f; --teinte: #dcf1df; }
+.occupee, .etat-en_preparation { --ton: #184c71; --teinte: #e0eff9; }
+.a-confirmer, .etat-en_attente { --ton: #704507; --teinte: #fff0c9; }
+.indisponible, .contient, .etat-annule { --ton: #812e25; --teinte: #fce6df; }
+.traces { --ton: #593d72; --teinte: #f0e9f7; }
+.etat-servi { --ton: #40555b; --teinte: #e3ecee; }
+.saisie-couverts, .commandes-filtre { display: flex; align-items: end; flex-wrap: wrap; gap: .5rem; }
+.saisie-couverts input { width: 4.5rem; }
+.filtre-offres { padding: .4rem 1rem .8rem; border: 1px solid var(--bord); border-radius: .65rem; margin: 1rem 0; }
+.filtre-offres legend { padding-inline: .35rem; }
+.commandes-filtre label { margin: 0; }
+.option-filtre { display: flex; align-items: center; gap: .4rem; min-height: 44px; padding-inline: .5rem; }
+.filtre-offres .note { margin: .5rem 0 0; }
+.offre .reperes { justify-content: space-between; }
+.prix, .indicateurs strong, .section-bilan td { font-variant-numeric: tabular-nums; }
+.offre h2, .offre h3 { margin: .35rem 0; }
+.mentions-allergenes { border-inline-start: .15rem solid var(--bord); padding-inline-start: .7rem; }
+.mentions-allergenes p { margin: .45rem 0; }
+.options-menu { margin-top: .75rem; }
+.options-menu summary { min-height: 44px; padding: .6rem .25rem; color: var(--vert); font-weight: 650; cursor: pointer; }
+.options-menu dt { font-weight: 650; }
+.options-menu dd { margin: .3rem 0 1rem .55rem; }
+.offre form { border-top: 1px solid var(--bord); padding-top: .85rem; margin-top: .85rem; }
+.offre form button { width: 100%; }
+.lignes-panier { list-style: none; margin: .3rem 0 1rem; padding: 0; }
+.lignes-panier li { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .55rem 0; border-bottom: 1px solid var(--bord); }
+#suivi, .section-bilan { margin-top: 1.5rem; }
+#suivi li { margin: .35rem 0; }
+
+/* Bons de cuisine et tableaux de gestion. */
+.file-cuisine { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.colonne-cuisine { border-top: .35rem solid var(--ton); background: #f9fbf7; padding: 1rem; }
+.colonne-cuisine h3 { margin: 1rem 0 .45rem; color: var(--secondaire); }
+.bon { background: white; border: 1px solid var(--bord); border-radius: .5rem; padding: .8rem; margin: .5rem 0; }
+.bon:target { outline: 3px solid var(--vert); scroll-margin-top: .5rem; }
+.bon h4 { font-size: 1.06rem; margin: 0; }
+.bon p { margin: .4rem 0; }
+.bon form { margin-top: .55rem; }
+.bon button { width: 100%; }
+.indicateurs { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; margin: 1rem 0; }
+.indicateurs .carte { margin: 0; border-top: .25rem solid var(--vert); }
+.indicateurs strong { display: block; font-size: clamp(1.5rem, 2.8vw, 2.3rem); line-height: 1.2; margin: .3rem 0; }
+.classement { margin: 0; padding-inline-start: 1.75rem; }
+.classement li { padding: .45rem 0; border-bottom: 1px solid var(--bord); }
+.classement li::marker { font-weight: 700; color: var(--vert); }
+.tableau { max-width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .65rem; text-align: left; border-bottom: 1px solid var(--bord); }
+thead th { background: #eaf0ea; }
+.section-bilan table { min-width: 44rem; }
+.section-bilan :is(td, th):not(:first-child) { text-align: right; }
+.section-bilan tbody tr:nth-child(even) { background: #f6f8f4; }
+.section-bilan :is(th[scope="row"], .negatif) { font-weight: 650; }
+.section-bilan th:first-child { position: sticky; left: 0; background: #edf2eb; }
+.aide-defilement { display: none; }
+@media (max-width: 65rem) {
+    .file-cuisine { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 50rem) {
     .disposition { display: block; }
-    nav { display: flex; overflow-x: auto; white-space: nowrap; padding: .5rem; }
-    .indicateurs { grid-template-columns: 1fr; }
-    .entete { align-items: flex-start; flex-direction: column; margin-bottom: 1rem; }
+    .disposition > nav { display: flex; overflow-x: auto; white-space: nowrap; padding: .5rem; }
+    .aide-defilement { display: block; }
+}
+@media (max-width: 39rem) {
+    .file-cuisine, .indicateurs { grid-template-columns: minmax(0, 1fr); }
+    .barre { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .6rem; }
+    .marque { font-size: 1.25rem; }
+    .espaces { grid-row: 2; grid-column: 1 / -1; }
+    .session { grid-area: 1 / 2; display: grid; justify-items: end; gap: 0; max-width: 45vw; overflow-wrap: anywhere; }
+    .session span { font-size: .8rem; }
+    .espaces a, .raccourcis a { padding-inline: .55rem; }
+    .raccourcis-commande a { flex: 1; text-align: center; padding-inline: .3rem; }
+    .entete { align-items: flex-start; }
 }

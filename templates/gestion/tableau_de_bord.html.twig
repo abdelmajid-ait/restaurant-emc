@@ -2,39 +2,44 @@
 {% block title %}Tableau de bord · Restaurant EMC{% endblock %}
 {% block contenu %}
     <p class="surtitre">Espace gérant · toutes dates</p><h1>Tableau de bord</h1>
-    <p>Les ventes et les marges ci-dessous portent exclusivement sur les portions servies. Tous les montants sont en MAD HT.</p>
+    <p class="intro">Les ventes et les marges portent exclusivement sur les portions servies. Tous les montants sont en MAD HT.</p>
     <div class="indicateurs" id="bilan">
         <p class="carte">Portions servies<strong>{{ ventes.volume }}</strong></p>
-        <p class="carte">Recettes HT<strong>{{ ventes.recette }}</strong></p>
-        <p class="carte">Marge matière réelle HT<strong>{{ ventes.marge }}</strong></p>
+        <p class="carte">Recettes HT<strong>{{ ventes.recette }}</strong><small>MAD HT</small></p>
+        <p class="carte">Marge matière réelle HT<strong{% if ventes.marge < 0 %} class="negatif"{% endif %}>{{ ventes.marge }}</strong><small>MAD HT</small></p>
     </div>
-    <h2>Meilleures ventes</h2>
+    <nav class="raccourcis" aria-label="Rubriques du tableau de bord">
+        <a href="#ventes">Meilleures ventes</a><a href="#titre-marges">Marges par plat</a><a href="#titre-reappro">Réapprovisionnement ({{ suggestions|length }})</a>
+    </nav>
+    <h2 id="ventes">Meilleures ventes</h2>
     <div class="grille-service">
         <section class="carte" id="top-volume"><h3>Top 5 en portions servies</h3>
-            <ol>{% for plat in ventes.parVolume %}<li>{{ plat.libelle }} — {{ plat.volume }} portion(s)</li>{% else %}<li>Aucune vente servie.</li>{% endfor %}</ol>
+            <ol class="classement">{% for plat in ventes.parVolume %}<li>{{ plat.libelle }} — <strong>{{ plat.volume }} portion(s)</strong></li>{% else %}<li>Aucune vente servie.</li>{% endfor %}</ol>
         </section>
         <section class="carte" id="top-recettes"><h3>Top 5 en recettes HT</h3>
-            <ol>{% for plat in ventes.parRecette %}<li>{{ plat.libelle }} — {{ plat.recette }} MAD HT</li>{% else %}<li>Aucune vente servie.</li>{% endfor %}</ol>
+            <ol class="classement">{% for plat in ventes.parRecette %}<li>{{ plat.libelle }} — <strong>{{ plat.recette }} MAD HT</strong></li>{% else %}<li>Aucune vente servie.</li>{% endfor %}</ol>
         </section>
     </div>
-    <section><h2>Marge réelle par plat</h2>
+    <section class="carte section-bilan"><h2 id="titre-marges">Marge réelle par plat</h2>
         <p>La marge matière est la part du prix HT figée à la vente, moins le coût matière figé au service. Les menus contribuent par la seule part de chaque plat servi.</p>
-        <div class="tableau"><table id="marges">
-            <thead><tr><th>Plat vendu</th><th>Portions servies</th><th>Recettes HT</th><th>Coût matière HT</th><th>Marge totale HT</th><th>Marge moyenne / portion</th></tr></thead>
+        <p class="aide-defilement note">Faites défiler le tableau horizontalement pour lire toutes les colonnes.</p>
+        <div class="tableau" role="region" aria-labelledby="titre-marges" tabindex="0"><table id="marges">
+            <thead><tr><th scope="col">Plat vendu</th><th scope="col">Portions servies</th><th scope="col">Recettes HT</th><th scope="col">Coût matière HT</th><th scope="col">Marge totale HT</th><th scope="col">Marge moyenne / portion</th></tr></thead>
             <tbody>{% for plat in ventes.plats %}
                 <tr id="plat-{{ plat.plat_id }}"><th scope="row">{{ plat.libelle }}</th><td>{{ plat.volume }}</td><td>{{ plat.recette }}</td>
-                    <td>{{ plat.cout }}</td><td>{{ plat.marge }}</td><td>{{ plat.moyenne }}</td></tr>
+                    <td>{{ plat.cout }}</td><td{% if plat.marge < 0 %} class="negatif"{% endif %}>{{ plat.marge }}</td><td>{{ plat.moyenne }}</td></tr>
             {% else %}<tr><td colspan="6">Aucune portion servie.</td></tr>{% endfor %}</tbody>
         </table></div>
     </section>
-    <section><h2>Suggestions de réapprovisionnement</h2>
+    <section class="carte section-bilan"><h2 id="titre-reappro">Suggestions de réapprovisionnement</h2>
         <p>Le théorique vient du journal. Le disponible en déduit les besoins des portions en cours.
             La quantité suggérée est une estimation pour ramener le disponible au seuil, dans l’unité de stock.</p>
-        <div class="tableau"><table id="reapprovisionnements">
-            <thead><tr><th>Ingrédient</th><th>Unité</th><th>Seuil</th><th>Théorique</th><th>Réservé</th><th>Disponible</th><th>À recevoir (estimation)</th></tr></thead>
+        <p class="aide-defilement note">Faites défiler le tableau horizontalement pour lire toutes les colonnes.</p>
+        <div class="tableau" role="region" aria-labelledby="titre-reappro" tabindex="0"><table id="reapprovisionnements">
+            <thead><tr><th scope="col">Ingrédient</th><th scope="col">Unité</th><th scope="col">Seuil</th><th scope="col">Théorique</th><th scope="col">Réservé</th><th scope="col">Disponible</th><th scope="col">À recevoir (estimation)</th></tr></thead>
             <tbody>{% for s in suggestions %}
                 <tr id="ingredient-{{ s.ingredient.id }}"><th scope="row">{{ s.ingredient.nom }}</th><td>{{ s.ingredient.uniteStock.symbole }}</td>
-                    <td>{{ s.ingredient.seuil }}</td><td>{{ s.theorique }}</td><td>{{ s.reserve }}</td><td>{{ s.disponible }}</td><td><strong>{{ s.aRecevoir }}</strong></td></tr>
+                    <td>{{ s.ingredient.seuil }}</td><td>{{ s.theorique }}</td><td>{{ s.reserve }}</td><td{% if s.disponible < 0 %} class="negatif"{% endif %}>{{ s.disponible }}</td><td><strong>{{ s.aRecevoir }}</strong></td></tr>
             {% else %}<tr><td colspan="7">Aucun ingrédient sous son seuil de réapprovisionnement.</td></tr>{% endfor %}</tbody>
         </table></div>
     </section>

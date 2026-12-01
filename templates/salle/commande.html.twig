@@ -2,49 +2,59 @@
 {% block title %}Table {{ commande.tableSalle.numero }} · Restaurant EMC{% endblock %}
 {% block contenu %}
     <a href="{{ path('salle_accueil') }}">← Plan de salle</a>
-    <p class="surtitre">Commande n° {{ commande.id }} · {{ commande.etat == 'OUVERTE' ? 'Ouverte' : commande.etat }}</p>
-    <div class="entete"><h1>Table {{ commande.tableSalle.numero }}</h1><a href="#suivi">Voir le suivi en cuisine</a></div>
-    <p>{{ commande.couverts }} couvert(s) sur {{ commande.tableSalle.capacite }} places · {{ commande.serveur.identifiant }} · ouverture le {{ commande.ouverteLe|date('d/m à H:i') }}</p>
+    <p class="surtitre">Commande n° {{ commande.id }} · {{ {'OUVERTE': 'Ouverte', 'CLOTUREE': 'Clôturée', 'ANNULEE': 'Annulée'}[commande.etat] ?? commande.etat }}</p>
+    <h1>Table {{ commande.tableSalle.numero }}</h1>
+    <p class="intro">{{ commande.couverts }} couvert{{ commande.couverts > 1 ? 's' }} sur {{ commande.tableSalle.capacite }} places · {{ commande.serveur.identifiant }} · ouverture le {{ commande.ouverteLe|date('d/m à H:i') }}</p>
     {% if commande.etat == 'OUVERTE' %}
+    <nav class="raccourcis raccourcis-commande" aria-label="Dans cette commande">
+        <a href="#panier">Panier ({{ panier|length }})</a><a href="#carte">Carte</a><a href="#suivi">Suivi cuisine</a>
+    </nav>
     <section class="carte" id="panier">
         <h2>Panier à envoyer</h2>
-        {% if blocage %}<p class="alerte erreur" role="alert">Panier bloqué : {{ blocage }}</p>{% endif %}
+        {% if blocage %}<p class="alerte erreur" role="alert"><strong>Panier bloqué :</strong> {{ blocage }} Retirez la ligne concernée avant l’envoi.</p>{% endif %}
         {% if panier %}
-            <ul>{% for cle, ligne in panier %}
-                <li><strong>{{ ligne.libelle }}</strong> · {{ ligne.vente.prixHt }} MAD HT
-                    {% if ligne.plats %}— {{ ligne.plats|join(' / ') }}{% endif %}
-                    <form class="en-ligne" method="post" action="{{ path('salle_retirer', {id: commande.id, cle: cle}) }}">
-                        <input type="hidden" name="_token" value="{{ csrf_token('panier-' ~ commande.id) }}"><button class="secondaire">Retirer</button>
+            <ul class="lignes-panier">{% for cle, ligne in panier %}
+                <li><div><strong>{{ ligne.libelle }}</strong> · {{ ligne.vente.prixHt }} MAD HT
+                    {% if ligne.plats %}<div class="note">{{ ligne.plats|join(' / ') }}</div>{% endif %}</div>
+                    <form method="post" action="{{ path('salle_retirer', {id: commande.id, cle: cle}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('panier-' ~ commande.id) }}"><button class="secondaire" aria-label="Retirer {{ ligne.libelle }}">Retirer</button>
                     </form>
                 </li>
             {% endfor %}</ul>
-            <strong>Total du panier : {{ total }} MAD HT</strong>
-            <form method="post" action="{{ path('salle_envoyer', {id: commande.id}) }}">
+            <form class="ligne-titre" method="post" action="{{ path('salle_envoyer', {id: commande.id}) }}">
+                <strong>Total du panier : {{ total }} MAD HT</strong>
                 <input type="hidden" name="_token" value="{{ csrf_token('envoyer-' ~ commande.id) }}">
                 <input type="hidden" name="version" value="{{ version }}">
                 <button type="submit" {% if blocage %}disabled{% endif %}>Envoyer en cuisine</button>
             </form>
-        {% else %}<p>Le panier est vide. Ajoutez un plat ou composez un menu ci-dessous.</p>{% endif %}
+        {% else %}<p>Le panier est vide. <a href="#carte">Choisir un plat ou composer un menu.</a></p>{% endif %}
     </section>
-    <h2>Carte du jour</h2>
-    <p>La disponibilité tient compte du panier et des commandes en cours. Le stock est réservé à l’envoi.</p>
+    <h2 id="carte">Carte du jour</h2>
+    <p class="note">La disponibilité tient compte du panier et des commandes en cours. Le stock est réservé à l’envoi.</p>
+    {% if offres %}{% include 'carte/_filtre.html.twig' with {avecDisponibilite: not blocage} only %}{% endif %}
     <div class="grille-service">
     {% for offre in offres %}
-        <section class="carte" id="offre-{{ offre.id }}">
+        <section class="carte offre" id="offre-{{ offre.id }}" data-nom-offre="{{ offre }}" data-disponible="{{ dispoOffres[offre.id] ? 'oui' : 'non' }}">
             <p class="surtitre">{{ offre.carte.nom }} · {{ offre.menu ? 'Menu' : 'Plat' }}</p>
-            <h3>{{ offre }}</h3><p>{{ offre.prixHt }} MAD HT · <strong>{{ dispoOffres[offre.id] ? 'Disponible' : 'Indisponible' }}</strong></p>
+            <h3>{{ offre }}</h3><p class="reperes">
+                {% if blocage %}<a class="badge a-confirmer" href="#panier">Panier à corriger</a>
+                {% elseif dispoOffres[offre.id] %}<span class="badge disponible">Disponible</span>
+                {% else %}<span class="badge indisponible">Indisponible</span>{% endif %}
+                <strong class="prix">{{ offre.prixHt }} MAD HT</strong>
+            </p>
             {% include 'carte/_allergenes.html.twig' with {plat: offre.plat, menu: offre.menu, allergenes: allergenes} only %}
             <form method="post" action="{{ path('salle_ajouter', {id: commande.id, offre: offre.id}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('panier-' ~ commande.id) }}">
-                {% for etape in offre.menu ? offre.menu.etapes : [] %}
-                    <label for="etape-{{ offre.id }}-{{ etape.id }}">{{ etape.nom }}</label>
+                {% if offre.menu %}<fieldset><legend>Composer le menu</legend>
+                {% for etape in offre.menu.etapes %}
+                    <label for="etape-{{ offre.id }}-{{ etape.id }}">{{ loop.index }}. {{ etape.nom }}</label>
                     <select id="etape-{{ offre.id }}-{{ etape.id }}" name="choix[{{ etape.id }}]" required>
                         <option value="">Choisir un plat</option>
                         {% for option in etape.options %}
                             <option value="{{ option.id }}" {% if not dispoPlats[option.plat.id] %}disabled{% endif %}>{{ option.plat.nom }}{{ dispoPlats[option.plat.id] ? '' : ' — indisponible' }}</option>
                         {% endfor %}
                     </select>
-                {% endfor %}
+                {% endfor %}</fieldset>{% endif %}
                 <button type="submit" {% if not dispoOffres[offre.id] or blocage %}disabled{% endif %}>Ajouter au panier</button>
             </form>
         </section>
@@ -52,19 +62,19 @@
     </div>
     {% endif %}
     <section class="carte" id="suivi">
-        <div class="entete"><h2>Suivi en cuisine</h2><a href="{{ path('salle_commande', {id: commande.id, _fragment: 'suivi'}) }}">Actualiser le suivi</a></div>
-        {% set statuts = {'EN_ATTENTE': 'En attente', 'EN_PREPARATION': 'En préparation', 'PRET': 'Prête', 'SERVI': 'Servie', 'ANNULE': 'Annulée'} %}
+        <div class="ligne-titre"><h2>Suivi en cuisine</h2><a class="action secondaire" href="{{ path('salle_commande', {id: commande.id, _fragment: 'suivi'}) }}">Actualiser le suivi</a></div>
         {% for portions in suivi %}
             <h3>{{ portions[0].ligne.libelleVendu }} · {{ portions[0].ligne.prixVenduHt }} MAD HT</h3>
             <ul>{% for portion in portions %}
-                <li>{{ portion.optionMenu ? portion.optionMenu.etape.nom ~ ' : ' : '' }}{{ portion.libellePlat }} — <strong>{{ statuts[portion.statut] }}</strong></li>
+                <li>{{ portion.optionMenu ? portion.optionMenu.etape.nom ~ ' : ' : '' }}{{ portion.libellePlat }} — <span class="badge etat-{{ portion.statut|lower }}">{{ portion.libelleStatut }}</span></li>
             {% endfor %}</ul>
         {% else %}<p>Aucune portion envoyée.</p>{% endfor %}
     </section>
     {% if commande.etat == 'OUVERTE' %}
         <form method="post" action="{{ path('salle_cloturer', {id: commande.id}) }}">
             <input type="hidden" name="_token" value="{{ csrf_token('cloturer-' ~ commande.id) }}">
-            <button class="secondaire">Clôturer la table</button> Après traitement de toutes les portions.
+            <p class="note">Clôturez la table quand le panier est vide et que toutes les portions ont été traitées.</p>
+            <button class="secondaire">Clôturer la table</button>
         </form>
     {% endif %}
 {% endblock %}

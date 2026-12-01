@@ -5,8 +5,8 @@
     <section class="carte" id="mentions-produit">
         <h2>Mentions retenues pour la carte</h2>
         {% if produit.etatAllergenes == 'VERIFIE' %}<p>Information vérifiée.</p>
-        {% else %}<p class="alerte">Information à confirmer.{% if produit.etatAllergenes == 'CONFLIT' %} Conflit avec le contrôle manuel.{% endif %}</p>{% endif %}
-        <ul>{% for ligne in mentions %}<li>{{ ligne.mention == 'CONTIENT' ? 'Contient' : 'Traces possibles' }} : {{ ligne.allergene.nom }}</li>
+        {% else %}<p><span class="badge a-confirmer">Information à confirmer.</span>{% if produit.etatAllergenes == 'CONFLIT' %} Conflit avec le contrôle manuel.{% endif %}</p>{% endif %}
+        <ul>{% for ligne in mentions %}<li><span class="badge {{ ligne.mention == 'CONTIENT' ? 'contient' : 'traces' }}">{{ ligne.mention == 'CONTIENT' ? 'Contient' : 'Traces possibles' }} :</span> {{ ligne.allergene.nom }}</li>
             {% else %}<li>Aucune mention enregistrée.</li>{% endfor %}</ul>
     </section>
     <section class="carte" id="releve-off">

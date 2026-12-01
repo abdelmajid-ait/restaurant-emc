@@ -1,0 +1,12 @@
+<fieldset class="filtre-offres" id="filtre-offres" hidden>
+    <legend>Filtrer la carte</legend>
+    <div class="commandes-filtre">
+        <div>
+            <label for="recherche-offre">Nom du plat ou du menu</label>
+            <input id="recherche-offre" type="search" placeholder="Ex. : salade">
+        </div>
+        {% if avecDisponibilite %}<label class="option-filtre"><input type="checkbox" id="disponibles"> Disponibles uniquement</label>{% endif %}
+        <button type="button" class="secondaire" data-effacer>Effacer les filtres</button>
+    </div>
+    <p class="note" aria-live="polite" aria-atomic="true" data-resultat></p>
+</fieldset>

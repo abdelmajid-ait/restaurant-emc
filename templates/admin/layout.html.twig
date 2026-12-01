@@ -8,7 +8,7 @@
             <a href="{{ path('admin_liste', {rubrique: section.value}) }}" {% if rubrique is defined and rubrique == section %}aria-current="page"{% endif %}>{{ section.titre }}</a>
         {% endfor %}
     </nav>
-    <main>
+    <main id="contenu" tabindex="-1">
         {% include '_messages.html.twig' %}
         {% block contenu %}{% endblock %}
     </main>

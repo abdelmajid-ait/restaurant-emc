@@ -1,22 +1,29 @@
 {% extends 'service.html.twig' %}
 {% block title %}Salle · Restaurant EMC{% endblock %}
 {% block contenu %}
-    <p class="surtitre">Prise de commande</p><h1>Plan de salle</h1>
+    <p class="surtitre">Service en salle</p><h1>Plan de salle</h1>
+    <p class="intro">Choisissez une table libre et indiquez le nombre de couverts, ou reprenez une commande ouverte.</p>
+    <p class="reperes"><span class="badge disponible">Tables libres : {{ tables|length - ouvertes|length }}</span> <span class="badge occupee">Occupées : {{ ouvertes|length }}</span></p>
     <div class="grille-service">
         {% for table in tables %}
+            {% set commandes = ouvertes[table.id] ?? [] %}
             <section class="carte" id="table-{{ table.id }}">
-                <h2>Table {{ table.numero }}</h2><p>{{ table.capacite }} places</p>
-                {% for commande in ouvertes[table.id] ?? [] %}
-                    <p><strong>Commande n° {{ commande.id }}</strong> · {{ commande.couverts }} couvert(s)<br>
+                <div class="ligne-titre"><h2>Table {{ table.numero }}</h2>
+                    <span class="badge {{ commandes ? 'occupee' : 'disponible' }}">{{ commandes ? 'Occupée' : 'Table libre' }}</span>
+                </div>
+                <p class="note" id="capacite-{{ table.id }}">Capacité : {{ table.capacite }} place{{ table.capacite > 1 ? 's' }}</p>
+                {% for commande in commandes %}
+                    <p><strong>Commande n° {{ commande.id }}</strong> · {{ commande.couverts }} couvert{{ commande.couverts > 1 ? 's' }}<br>
                         {{ commande.serveur.identifiant }} · ouverte à {{ commande.ouverteLe|date('H:i') }}</p>
                     <a class="action" href="{{ path('salle_commande', {id: commande.id}) }}">Reprendre la commande n° {{ commande.id }}</a>
                 {% else %}
-                    <p>Table libre</p>
                     <form method="post" action="{{ path('salle_ouvrir', {id: table.id}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('ouvrir-' ~ table.id) }}">
                         <label for="couverts-{{ table.id }}">Nombre de couverts</label>
-                        <input type="number" id="couverts-{{ table.id }}" name="couverts" value="1" min="1" max="{{ table.capacite }}" required>
-                        <button type="submit">Ouvrir la table {{ table.numero }}</button>
+                        <div class="saisie-couverts">
+                            <input type="number" inputmode="numeric" id="couverts-{{ table.id }}" aria-describedby="capacite-{{ table.id }}" name="couverts" value="1" min="1" max="{{ table.capacite }}" required>
+                            <button type="submit">Ouvrir la table {{ table.numero }}</button>
+                        </div>
                     </form>
                 {% endfor %}
             </section>

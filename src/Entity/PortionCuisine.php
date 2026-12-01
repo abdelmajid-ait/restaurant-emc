@@ -49,6 +49,15 @@ class PortionCuisine
     #[ORM\Column(nullable: true)]
     public ?\DateTimeImmutable $servieLe = null;
 
+    public function getLibelleStatut(): string
+    {
+        return match ($this->statut) {
+            'EN_ATTENTE' => 'En attente', 'EN_PREPARATION' => 'En préparation',
+            'PRET' => 'Prête', 'SERVI' => 'Servie', 'ANNULE' => 'Annulée',
+            default => $this->statut,
+        };
+    }
+
     public function __construct(LigneCommande $ligne, ?OptionMenu $option = null)
     {
         $this->ligne = $ligne;

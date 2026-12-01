@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 {% block title %}Connexion · Restaurant EMC{% endblock %}
 {% block body %}
-<main class="carte acces">
+<main id="contenu" class="carte acces" tabindex="-1">
     <p class="surtitre">Espace équipe</p><h1>Connexion</h1>
     {% if erreur %}<p class="alerte erreur" role="alert">La connexion a échoué. Vérifiez vos identifiants et réessayez.</p>{% endif %}
     <form method="post" action="{{ path('connexion') }}">

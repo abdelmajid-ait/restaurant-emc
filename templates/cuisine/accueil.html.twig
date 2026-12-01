@@ -3,20 +3,29 @@
 {% block contenu %}
     <p class="surtitre">Suivi des portions</p>
     <div class="entete"><h1>Écran cuisine</h1><a class="action secondaire" href="{{ path('cuisine_accueil') }}">Actualiser la file</a></div>
-    <p>Dans chaque statut, la table dont le bon est le plus ancien apparaît en premier.</p>
-    {% if alertes %}<p class="alerte erreur" role="alert">Rupture de stock : {{ alertes|length }} portion(s) à arbitrer. Voir les ingrédients signalés sur les bons.</p>{% endif %}
-    {% set actions = {'EN_ATTENTE': ['EN_PREPARATION', 'Commencer'], 'EN_PREPARATION': ['PRET', 'Marquer prête'], 'PRET': ['SERVI', 'Confirmer le service']} %}
-    <div class="grille-service">
-    {% for statut, titre in {'EN_ATTENTE': 'En attente', 'EN_PREPARATION': 'En préparation', 'PRET': 'Prêtes', 'SERVI': 'Servies aujourd’hui'} %}
-        <section class="carte" id="statut-{{ statut }}"><h2>{{ titre }}</h2>
+    <p class="intro">Dans chaque file, la table dont le bon est le plus ancien apparaît en premier. Confirmez le service une fois la portion remise en salle.</p>
+    {% if alertes %}<p class="alerte erreur" role="alert"><strong>Rupture de stock :</strong> {{ alertes|length }} portion{{ alertes|length > 1 ? 's' }} à arbitrer.
+        <a href="#portion-{{ alertes|keys|first }}">Voir un bon concerné</a> et vérifier les ingrédients signalés.</p>{% endif %}
+    {% set actions = {'EN_ATTENTE': ['EN_PREPARATION', 'Commencer la préparation'], 'EN_PREPARATION': ['PRET', 'Marquer prête'], 'PRET': ['SERVI', 'Confirmer le service']} %}
+    {% set statuts = {'EN_ATTENTE': 'En attente', 'EN_PREPARATION': 'En préparation', 'PRET': 'Prêtes', 'SERVI': 'Servies aujourd’hui'} %}
+    <nav class="raccourcis" aria-label="Files de portions">
+        {% for statut, titre in statuts %}
+            {% set nombre = (file[statut] ?? [])|reduce((total, portions) => total + (portions|length), 0) %}
+            <a href="#statut-{{ statut }}">{{ titre }} <span class="badge etat-{{ statut|lower }}">{{ nombre }}</span></a>
+        {% endfor %}
+    </nav>
+    <div class="file-cuisine">
+    {% for statut, titre in statuts %}
+        <section class="carte colonne-cuisine etat-{{ statut|lower }}" id="statut-{{ statut }}"><h2>{{ titre }}</h2>
         {% for numero, portions in file[statut] ?? [] %}
             <h3>Table {{ numero }}</h3>
             {% for portion in portions %}
-                <article class="sous-fiche" id="portion-{{ portion.id }}">
-                    <strong>{{ portion.libellePlat }}</strong><br>
-                    {% if portion.optionMenu %}{{ portion.ligne.libelleVendu }} · {{ portion.optionMenu.etape.nom }}{% else %}À la carte{% endif %}<br>
-                    Bon n° {{ portion.ligne.commande.id }} · envoyé le <time datetime="{{ portion.envoyeeLe|date('c') }}">{{ portion.envoyeeLe|date('d/m H:i') }}</time>
-                    {% if alertes[portion.id] is defined %}<p class="alerte erreur">À arbitrer : {{ alertes[portion.id]|join(', ') }}</p>{% endif %}
+                <article class="bon" id="portion-{{ portion.id }}" tabindex="-1">
+                    <h4>{{ portion.libellePlat }}</h4>
+                    <p>{% if portion.optionMenu %}{{ portion.ligne.libelleVendu }} · {{ portion.optionMenu.etape.nom }}{% else %}À la carte{% endif %}</p>
+                    <p><span class="badge etat-{{ statut|lower }}">{{ portion.libelleStatut }}</span> · Table {{ numero }}</p>
+                    <p class="note">Bon n° {{ portion.ligne.commande.id }} · <time datetime="{{ portion.envoyeeLe|date('c') }}">{{ portion.envoyeeLe|date('d/m à H:i') }}</time></p>
+                    {% if alertes[portion.id] is defined %}<p class="alerte erreur"><strong>À arbitrer :</strong> {{ alertes[portion.id]|join(', ') }}</p>{% endif %}
                     {% if actions[statut] is defined %}
                         <form method="post" action="{{ path('cuisine_passer', {id: portion.id, statut: actions[statut][0]}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('portion-' ~ portion.id) }}">
@@ -25,7 +34,7 @@
                     {% endif %}
                 </article>
             {% endfor %}
-        {% else %}<p>Aucune portion.</p>{% endfor %}
+        {% else %}<p class="note">Aucune portion.</p>{% endfor %}
         </section>
     {% endfor %}
     </div>

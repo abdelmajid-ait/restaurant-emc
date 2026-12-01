@@ -8,20 +8,23 @@
     <script src="{{ app.request.basePath }}/admin.js" defer></script>
 </head>
 <body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
 <header class="barre">
     <a class="marque" href="{{ path('accueil') }}">Restaurant EMC</a>
-    <a href="{{ path('carte_du_jour') }}">Carte du jour</a>
+    {% set route = app.current_route ?? '' %}
+    <nav class="espaces" aria-label="Navigation principale">
+        <a href="{{ path('carte_du_jour') }}" {% if route == 'carte_du_jour' %}aria-current="page"{% endif %}>Carte du jour</a>
+        {% if is_granted('ROLE_SERVEUR') %}<a href="{{ path('salle_accueil') }}" {% if route starts with 'salle_' %}aria-current="{{ route == 'salle_accueil' ? 'page' : 'location' }}"{% endif %}>Salle</a>{% endif %}
+        {% if is_granted('ROLE_CUISINE') %}<a href="{{ path('cuisine_accueil') }}" {% if route == 'cuisine_accueil' %}aria-current="page"{% endif %}>Cuisine</a>{% endif %}
+        {% if is_granted('ROLE_GERANT') %}
+            <a href="{{ path('admin_accueil') }}" {% if route starts with 'admin_' %}aria-current="{{ route == 'admin_accueil' ? 'page' : 'location' }}"{% endif %}>Back-office</a>
+            <a href="{{ path('tableau_de_bord') }}" {% if route == 'tableau_de_bord' %}aria-current="page"{% endif %}>Tableau de bord</a>
+        {% endif %}
+        {% if not app.user %}<a href="{{ path('connexion') }}" {% if route == 'connexion' %}aria-current="page"{% endif %}>Connexion équipe</a>{% endif %}
+    </nav>
     {% if app.user %}
-        <nav class="espaces" aria-label="Espaces de travail">
-            {% if is_granted('ROLE_SERVEUR') %}<a href="{{ path('salle_accueil') }}">Salle</a>{% endif %}
-            {% if is_granted('ROLE_CUISINE') %}<a href="{{ path('cuisine_accueil') }}">Cuisine</a>{% endif %}
-            {% if is_granted('ROLE_GERANT') %}
-                <a href="{{ path('admin_accueil') }}">Back-office</a>
-                <a href="{{ path('tableau_de_bord') }}">Tableau de bord</a>
-            {% endif %}
-        </nav>
-        <span>{{ app.user.userIdentifier }}</span>
-        <form action="{{ path('deconnexion') }}" method="post">
+        <form class="session" action="{{ path('deconnexion') }}" method="post">
+            <span>{{ app.user.userIdentifier }}</span>
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
             <button class="secondaire" type="submit">Déconnexion</button>
         </form>

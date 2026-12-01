@@ -1,3 +1,7 @@
 {% for type, messages in app.flashes %}
-    {% for message in messages %}<p class="alerte {{ type }}" role="{{ type == 'erreur' ? 'alert' : 'status' }}">{{ message }}</p>{% endfor %}
+    {% for message in messages %}
+        <p class="alerte {{ type }}" role="{{ type == 'erreur' ? 'alert' : 'status' }}">
+            {% if type == 'erreur' %}<strong>À vérifier :</strong> {% elseif type == 'succes' %}<strong>Confirmation :</strong> {% endif %}{{ message }}
+        </p>
+    {% endfor %}
 {% endfor %}
