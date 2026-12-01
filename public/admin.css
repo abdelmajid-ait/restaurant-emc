@@ -20,7 +20,7 @@ h1 { font-size: clamp(2rem, 4vw, 3rem); margin: .25rem 0 .6rem; }
 h2 { margin: 1.6rem 0 .7rem; }
 h3, h4 { line-height: 1.3; }
 .surtitre { margin: .8rem 0 .25rem; color: var(--secondaire); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; }
-.intro { max-width: 75ch; margin: 0 0 1.4rem; }
+.intro { max-width: 68ch; margin: 0 0 1.4rem; line-height: 1.6; color: #43594c; }
 .note, .indicateurs small { color: var(--secondaire); font-size: .92rem; }
 
 /* Navigation commune et navigation locale du back-office. */
@@ -46,14 +46,20 @@ html:has(.raccourcis-commande) { scroll-padding-top: 4.5rem; }
 
 /* Fiches, contrôles tactiles et retours de formulaire. */
 .espace-service { max-width: 92rem; margin: auto; }
+.espace-service :is(h1, h2) { letter-spacing: -.025em; text-wrap: balance; }
+.espace-service > .surtitre { display: flex; align-items: center; gap: .65rem; }
+.espace-service > .surtitre::before { content: ""; width: 1.6rem; height: 2px; background: #a47a43; }
 .entete, .ligne-titre { justify-content: space-between; }
 .entete { margin-bottom: .65rem; }
 .grille-service, .file-cuisine, .indicateurs { display: grid; gap: 1rem; align-items: start; }
 .grille-service { grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
+.grille-service, .file-cuisine { row-gap: clamp(1rem, 1.6vw, 1.4rem); }
 .carte { min-width: 0; margin: 0 0 1rem; padding: clamp(1rem, 2vw, 1.45rem); background: white; border: 1px solid var(--bord); border-radius: .8rem; }
+.espace-service .carte { box-shadow: 0 2px 4px rgb(35 59 50 / 5%), 0 10px 24px -16px rgb(35 59 50 / 22%); }
 .carte > :first-child, .ligne-titre > h2, .offre h3 { margin-top: 0; }
 .carte > :last-child, .ligne-titre > h2 { margin-bottom: 0; }
 .grille-service > .carte, .file-cuisine > .carte { margin: 0; }
+.grille-service .ligne-titre { padding-block-end: .65rem; border-block-end: 1px solid var(--bord); }
 .acces { width: min(30rem, calc(100% - 2rem)); margin: 6vh auto; }
 label, legend { display: block; font-weight: 600; margin-top: .65rem; }
 input, select { width: min(100%, 32rem); min-height: 44px; font: inherit; color: inherit; background: white; padding: .45rem .6rem; border: 1px solid #788f80; border-radius: .4rem; }
@@ -74,6 +80,7 @@ fieldset { min-width: 0; margin: .8rem 0; padding: 0; border: 0; }
 
 /* Les libellés restent explicites, y compris sans leurs couleurs. */
 .badge { display: inline-block; padding: .18rem .6rem; border-radius: 1rem; font: 650 .86rem/1.45 system-ui, sans-serif; color: var(--ton, #385245); background: var(--teinte, #eaf0ea); }
+.espace-service .badge { box-shadow: inset 0 0 0 1px rgb(35 59 50 / 13%); font-variant-numeric: tabular-nums; }
 .disponible, .etat-pret { --ton: #20562f; --teinte: #dcf1df; }
 .occupee, .etat-en_preparation { --ton: #184c71; --teinte: #e0eff9; }
 .a-confirmer, .etat-en_attente { --ton: #704507; --teinte: #fff0c9; }
@@ -87,7 +94,8 @@ fieldset { min-width: 0; margin: .8rem 0; padding: 0; border: 0; }
 .commandes-filtre label { margin: 0; }
 .option-filtre { display: flex; align-items: center; gap: .4rem; min-height: 44px; padding-inline: .5rem; }
 .filtre-offres .note { margin: .5rem 0 0; }
-.offre .reperes { justify-content: space-between; }
+.offre .reperes { justify-content: space-between; column-gap: .6rem; margin: .65rem 0 .85rem; padding-block-end: .75rem; border-block-end: 1px solid var(--bord); }
+.prix { color: var(--vert); }
 .prix, .indicateurs strong, .section-bilan td { font-variant-numeric: tabular-nums; }
 .offre h2, .offre h3 { margin: .35rem 0; }
 .mentions-allergenes { border-inline-start: .15rem solid var(--bord); padding-inline-start: .7rem; }
@@ -105,29 +113,36 @@ fieldset { min-width: 0; margin: .8rem 0; padding: 0; border: 0; }
 
 /* Bons de cuisine et tableaux de gestion. */
 .file-cuisine { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.colonne-cuisine { border-top: .35rem solid var(--ton); background: #f9fbf7; padding: 1rem; }
-.colonne-cuisine h3 { margin: 1rem 0 .45rem; color: var(--secondaire); }
-.bon { background: white; border: 1px solid var(--bord); border-radius: .5rem; padding: .8rem; margin: .5rem 0; }
+.colonne-cuisine { border-top: .35rem solid var(--ton); background: #f2f5ef; padding: 1rem; }
+.colonne-cuisine h2 { color: var(--ton); }
+.colonne-cuisine h3 { margin: 1rem 0 .45rem; font-size: 1rem; color: var(--secondaire); }
+.bon { background: white; border: 1px solid var(--bord); border-radius: .5rem; padding: .85rem; margin: .6rem 0; box-shadow: 0 1px 3px rgb(35 59 50 / 7%); }
 .bon:target { outline: 3px solid var(--vert); scroll-margin-top: .5rem; }
-.bon h4 { font-size: 1.06rem; margin: 0; }
+.bon h4 { font-size: 1.125rem; margin: 0; }
 .bon p { margin: .4rem 0; }
 .bon form { margin-top: .55rem; }
 .bon button { width: 100%; }
 .indicateurs { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; margin: 1rem 0; }
 .indicateurs .carte { margin: 0; border-top: .25rem solid var(--vert); }
 .indicateurs strong { display: block; font-size: clamp(1.5rem, 2.8vw, 2.3rem); line-height: 1.2; margin: .3rem 0; }
+#bilan strong { letter-spacing: -.025em; margin-block: .45rem .2rem; }
 .classement { margin: 0; padding-inline-start: 1.75rem; }
 .classement li { padding: .45rem 0; border-bottom: 1px solid var(--bord); }
 .classement li::marker { font-weight: 700; color: var(--vert); }
+.classement li:last-child { border-bottom: 0; }
 .tableau { max-width: 100%; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: .65rem; text-align: left; border-bottom: 1px solid var(--bord); }
 thead th { background: #eaf0ea; }
+.section-bilan .tableau { border: 1px solid var(--bord); border-radius: .5rem; }
 .section-bilan table { min-width: 44rem; }
+.section-bilan thead th { padding-block: .8rem; font-size: .9rem; line-height: 1.35; color: #324d3d; background: #e5ede6; }
 .section-bilan :is(td, th):not(:first-child) { text-align: right; }
 .section-bilan tbody tr:nth-child(even) { background: #f6f8f4; }
+.section-bilan tbody tr:last-child > * { border-bottom: 0; }
 .section-bilan :is(th[scope="row"], .negatif) { font-weight: 650; }
-.section-bilan th:first-child { position: sticky; left: 0; background: #edf2eb; }
+.section-bilan th:first-child { position: sticky; left: 0; }
+.section-bilan th[scope="row"] { background: #edf2eb; }
 .aide-defilement { display: none; }
 @media (max-width: 65rem) {
     .file-cuisine { grid-template-columns: repeat(2, minmax(0, 1fr)); }
