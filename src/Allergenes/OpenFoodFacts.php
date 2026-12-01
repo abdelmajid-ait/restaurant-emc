@@ -26,7 +26,7 @@ final readonly class OpenFoodFacts
         try {
             $reponse = $this->client->request('GET', 'https://world.openfoodfacts.org/api/v2/product/'.$ean.'.json', [
                 'query' => ['fields' => 'code,allergens_tags,traces_tags'],
-                'headers' => ['Accept' => 'application/json', 'User-Agent' => 'RestaurantEMC/1.0 (+https://github.com/abdelmajid-ait/restaurant-emc)'],
+                'headers' => ['Accept' => 'application/json', 'User-Agent' => 'RestaurantEMC/1.0'],
                 'timeout' => 4, 'max_duration' => 7, 'max_redirects' => 0,
             ]);
             $statut = $reponse->getStatusCode();

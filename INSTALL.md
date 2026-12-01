@@ -4,10 +4,10 @@
 
 - Docker Desktop en mode **conteneurs Linux**, ou Docker Engine sous Linux avec le plugin **Docker Compose v2** (commande `docker compose up --wait`). Vérifier avec `docker version` et `docker compose version`.
 - Un accès Internet au premier lancement pour les images et les dépendances Composer, et un port HTTP local libre (par défaut **8080**). PHP, Composer et MySQL sont fournis par les conteneurs.
-- Ouvrir un terminal **dans le dossier qui contient `docker-compose.yml`**. Si le projet n’est pas déjà sur la machine, le télécharger depuis GitHub ou utiliser Git :
+- Ouvrir un terminal **dans le dossier qui contient `docker-compose.yml`**. Si le projet n’est pas déjà sur la machine, copier l’URL de clonage HTTPS depuis le bouton **Code** du dépôt GitHub, puis remplacer `URL_DU_DEPOT` par cette URL :
 
   ```sh
-  git clone https://github.com/abdelmajid-ait/restaurant-emc.git
+  git clone URL_DU_DEPOT restaurant-emc
   cd restaurant-emc
   ```
 
