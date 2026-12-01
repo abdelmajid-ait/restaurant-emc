@@ -1,10 +1,12 @@
 {% extends 'service.html.twig' %}
 {% block title %}Table {{ commande.tableSalle.numero }} · Restaurant EMC{% endblock %}
 {% block contenu %}
-    <a href="{{ path('salle_accueil') }}">← Plan de salle</a>
-    <p class="surtitre">Commande n° {{ commande.id }} · {{ {'OUVERTE': 'Ouverte', 'CLOTUREE': 'Clôturée', 'ANNULEE': 'Annulée'}[commande.etat] ?? commande.etat }}</p>
-    <h1>Table {{ commande.tableSalle.numero }}</h1>
-    <p class="intro">{{ commande.couverts }} couvert{{ commande.couverts > 1 ? 's' }} sur {{ commande.tableSalle.capacite }} places · {{ commande.serveur.identifiant }} · ouverture le {{ commande.ouverteLe|date('d/m à H:i') }}</p>
+    <header class="entete-page">
+        <a class="retour" href="{{ path('salle_accueil') }}">← Plan de salle</a>
+        <p class="surtitre">Commande n° {{ commande.id }} · {{ {'OUVERTE': 'Ouverte', 'CLOTUREE': 'Clôturée', 'ANNULEE': 'Annulée'}[commande.etat] ?? commande.etat }}</p>
+        <h1 class="titre-operationnel">Table {{ commande.tableSalle.numero }}</h1>
+        <p class="intro">{{ commande.couverts }} couvert{{ commande.couverts > 1 ? 's' }} sur {{ commande.tableSalle.capacite }} places · {{ commande.serveur.identifiant }} · ouverture le {{ commande.ouverteLe|date('d/m à H:i') }}</p>
+    </header>
     {% if commande.etat == 'OUVERTE' %}
     <nav class="raccourcis raccourcis-commande" aria-label="Dans cette commande">
         <a href="#panier">Panier ({{ panier|length }})</a><a href="#carte">Carte</a><a href="#suivi">Suivi cuisine</a>
@@ -40,7 +42,7 @@
                 {% if blocage %}<a class="badge a-confirmer" href="#panier">Panier à corriger</a>
                 {% elseif dispoOffres[offre.id] %}<span class="badge disponible">Disponible</span>
                 {% else %}<span class="badge indisponible">Indisponible</span>{% endif %}
-                <strong class="prix">{{ offre.prixHt }} MAD HT</strong>
+                <strong class="prix">{{ offre.prixHt }} <small>MAD HT</small></strong>
             </p>
             {% include 'carte/_allergenes.html.twig' with {plat: offre.plat, menu: offre.menu, allergenes: allergenes} only %}
             <form method="post" action="{{ path('salle_ajouter', {id: commande.id, offre: offre.id}) }}">

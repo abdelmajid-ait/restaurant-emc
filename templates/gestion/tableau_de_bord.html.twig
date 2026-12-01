@@ -1,8 +1,11 @@
 {% extends 'service.html.twig' %}
 {% block title %}Tableau de bord · Restaurant EMC{% endblock %}
 {% block contenu %}
-    <p class="surtitre">Espace gérant · toutes dates</p><h1>Tableau de bord</h1>
-    <p class="intro">Les ventes et les marges portent exclusivement sur les portions servies. Tous les montants sont en MAD HT.</p>
+    <header class="entete-page">
+        <p class="surtitre">Espace gérant · toutes dates</p>
+        <h1>Tableau de bord</h1>
+        <p class="intro">Les ventes et les marges portent exclusivement sur les portions servies. Tous les montants sont en MAD HT.</p>
+    </header>
     <div class="indicateurs" id="bilan">
         <p class="carte">Portions servies<strong>{{ ventes.volume }}</strong></p>
         <p class="carte">Recettes HT<strong>{{ ventes.recette }}</strong><small>MAD HT</small></p>

@@ -1,9 +1,11 @@
 {% extends 'service.html.twig' %}
 {% block title %}Cuisine · Restaurant EMC{% endblock %}
 {% block contenu %}
-    <p class="surtitre">Suivi des portions</p>
-    <div class="entete"><h1>Écran cuisine</h1><a class="action secondaire" href="{{ path('cuisine_accueil') }}">Actualiser la file</a></div>
-    <p class="intro">Dans chaque file, la table dont le bon est le plus ancien apparaît en premier. Confirmez le service une fois la portion remise en salle.</p>
+    <header class="entete-page">
+        <p class="surtitre">Suivi des portions</p>
+        <div class="entete"><h1 class="titre-operationnel">Écran cuisine</h1><a class="action secondaire" href="{{ path('cuisine_accueil') }}">Actualiser la file</a></div>
+        <p class="intro">Dans chaque file, la table dont le bon est le plus ancien apparaît en premier. Confirmez le service une fois la portion remise en salle.</p>
+    </header>
     {% if alertes %}<p class="alerte erreur" role="alert"><strong>Rupture de stock :</strong> {{ alertes|length }} portion{{ alertes|length > 1 ? 's' }} à arbitrer.
         <a href="#portion-{{ alertes|keys|first }}">Voir un bon concerné</a> et vérifier les ingrédients signalés.</p>{% endif %}
     {% set actions = {'EN_ATTENTE': ['EN_PREPARATION', 'Commencer la préparation'], 'EN_PREPARATION': ['PRET', 'Marquer prête'], 'PRET': ['SERVI', 'Confirmer le service']} %}
@@ -24,7 +26,7 @@
                     <h4>{{ portion.libellePlat }}</h4>
                     <p>{% if portion.optionMenu %}{{ portion.ligne.libelleVendu }} · {{ portion.optionMenu.etape.nom }}{% else %}À la carte{% endif %}</p>
                     <p><span class="badge etat-{{ statut|lower }}">{{ portion.libelleStatut }}</span> · Table {{ numero }}</p>
-                    <p class="note">Bon n° {{ portion.ligne.commande.id }} · <time datetime="{{ portion.envoyeeLe|date('c') }}">{{ portion.envoyeeLe|date('d/m à H:i') }}</time></p>
+                    <p class="note reference-bon">Bon n° {{ portion.ligne.commande.id }} · <time datetime="{{ portion.envoyeeLe|date('c') }}">{{ portion.envoyeeLe|date('d/m à H:i') }}</time></p>
                     {% if alertes[portion.id] is defined %}<p class="alerte erreur"><strong>À arbitrer :</strong> {{ alertes[portion.id]|join(', ') }}</p>{% endif %}
                     {% if actions[statut] is defined %}
                         <form method="post" action="{{ path('cuisine_passer', {id: portion.id, statut: actions[statut][0]}) }}">

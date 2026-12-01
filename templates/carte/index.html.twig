@@ -1,16 +1,18 @@
 {% extends 'base.html.twig' %}
 {% block title %}Carte du jour et allergènes · Restaurant EMC{% endblock %}
 {% block body %}
-<main id="contenu" class="espace-service" tabindex="-1">
-    <p class="surtitre">À la table du restaurant</p>
-    <h1>Carte du jour</h1>
-    <p class="intro">Plats et menus de saison · Prix en MAD HT. Pour un menu, consultez les allergènes de chaque choix avant de commander.</p>
+<main id="contenu" class="espace-service carte-publique" tabindex="-1">
+    <header class="entete-page entete-carte">
+        <p class="surtitre">À la table du restaurant</p>
+        <h1>Carte du jour</h1>
+        <p class="intro">Plats et menus de saison · Prix en MAD HT. Pour un menu, consultez les allergènes de chaque choix avant de commander.</p>
+    </header>
     {% if offres %}{% include 'carte/_filtre.html.twig' with {avecDisponibilite: false} only %}{% endif %}
     <div class="grille-service">{% for offre in offres %}
         <article class="carte offre" id="offre-{{ offre.id }}" data-nom-offre="{{ offre }}">
             <p class="surtitre">{{ offre.carte.nom }}</p>
             <h2>{{ offre }}</h2>
-            <p class="reperes"><span class="badge">{{ offre.menu ? 'Menu au choix' : 'Plat à la carte' }}</span> <strong class="prix">{{ offre.prixHt }} MAD HT</strong></p>
+            <p class="reperes"><span class="badge">{{ offre.menu ? 'Menu au choix' : 'Plat à la carte' }}</span> <strong class="prix">{{ offre.prixHt }} <small>MAD HT</small></strong></p>
             {% include 'carte/_allergenes.html.twig' with {plat: offre.plat, menu: offre.menu, allergenes: allergenes} only %}
         </article>
     {% else %}<p>Aucune offre sur les cartes en vigueur.</p>{% endfor %}</div>

@@ -1,13 +1,16 @@
 {% extends 'service.html.twig' %}
 {% block title %}Salle · Restaurant EMC{% endblock %}
 {% block contenu %}
-    <p class="surtitre">Service en salle</p><h1>Plan de salle</h1>
-    <p class="intro">Choisissez une table libre et indiquez le nombre de couverts, ou reprenez une commande ouverte.</p>
+    <header class="entete-page">
+        <p class="surtitre">Service en salle</p>
+        <h1 class="titre-operationnel">Plan de salle</h1>
+        <p class="intro">Choisissez une table libre et indiquez le nombre de couverts, ou reprenez une commande ouverte.</p>
+    </header>
     <p class="reperes"><span class="badge disponible">Tables libres : {{ tables|length - ouvertes|length }}</span> <span class="badge occupee">Occupées : {{ ouvertes|length }}</span></p>
-    <div class="grille-service">
+    <div class="grille-service grille-tables">
         {% for table in tables %}
             {% set commandes = ouvertes[table.id] ?? [] %}
-            <section class="carte" id="table-{{ table.id }}">
+            <section class="carte fiche-table" id="table-{{ table.id }}">
                 <div class="ligne-titre"><h2>Table {{ table.numero }}</h2>
                     <span class="badge {{ commandes ? 'occupee' : 'disponible' }}">{{ commandes ? 'Occupée' : 'Table libre' }}</span>
                 </div>

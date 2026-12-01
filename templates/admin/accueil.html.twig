@@ -1,6 +1,9 @@
 {% extends 'admin/layout.html.twig' %}
 {% block contenu %}
-    <p class="surtitre">Gestion du restaurant</p><h1>Vue d’ensemble</h1>
+    <header class="entete-page">
+        <p class="surtitre">Gestion du restaurant</p>
+        <h1>Vue d’ensemble</h1>
+    </header>
     <div class="indicateurs">
         {% for titre, valeur in {'Ingrédients': ingredients, 'Plats à cuisiner': plats, 'Réceptions à valider': brouillons} %}
             <div class="carte"><strong>{{ valeur }}</strong>{{ titre }}</div>
